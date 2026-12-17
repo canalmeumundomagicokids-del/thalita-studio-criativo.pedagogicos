@@ -1,4 +1,4 @@
-import { MessageCircle, Search, ShoppingBag, X } from 'lucide-react';
+import { Brain, MessageCircle, Puzzle, Search, ShoppingBag, X } from 'lucide-react';
 import { WHATSAPP_NUMBER } from '../utils/pricing.ts';
 
 interface HeaderProps {
@@ -19,15 +19,25 @@ export function Header({
   onNavigateHome,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-100">
+    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_12px_rgba(15,23,42,0.04)]">
+      <div className="h-1 w-full bg-gradient-to-r from-sky-400 via-emerald-400 via-50% to-amber-300" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between gap-3 h-14 sm:h-16">
           <button
             type="button"
             onClick={onNavigateHome}
-            className="text-left font-bold text-sm sm:text-base lg:text-lg tracking-tight text-slate-900 truncate whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-md"
+            className="flex items-center gap-2.5 text-left min-w-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-lg"
           >
-            Thalita Criativa • Recursos Pedagógicos
+            <span
+              className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-100 via-emerald-50 to-amber-100 border border-sky-200/80 shrink-0 relative"
+              aria-hidden="true"
+            >
+              <Puzzle className="w-4 h-4 sm:w-5 sm:h-5 text-sky-600 -translate-x-1" />
+              <Brain className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C84335] translate-x-1.5 translate-y-1 absolute" />
+            </span>
+            <span className="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight text-slate-900 truncate whitespace-nowrap">
+              Thalita Criativa • Recursos Pedagógicos
+            </span>
           </button>
 
           {!isAdminRoute && (
@@ -66,7 +76,7 @@ export function Header({
               rel="noopener noreferrer"
               aria-label="Falar no WhatsApp"
               title="Atendimento via WhatsApp"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 hover:bg-emerald-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <MessageCircle className="w-5 h-5" />
             </a>
@@ -76,7 +86,7 @@ export function Header({
                 type="button"
                 onClick={onOpenCart}
                 aria-label={`Abrir carrinho com ${cartCount} ${cartCount === 1 ? 'item' : 'itens'}`}
-                className="relative inline-flex items-center gap-2 h-10 px-3.5 rounded-xl bg-[#C84335] text-white text-sm font-semibold hover:bg-[#B4382B] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84335] focus-visible:ring-offset-2"
+                className="relative inline-flex items-center gap-2 h-10 px-3.5 rounded-xl bg-[#C84335] text-white text-sm font-bold hover:bg-[#B4382B] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84335] focus-visible:ring-offset-2"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span className="hidden sm:inline">Carrinho</span>

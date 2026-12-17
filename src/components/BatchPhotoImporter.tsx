@@ -302,7 +302,7 @@ export function BatchPhotoImporter({
             <span>Automação com Gemini (IA)</span>
           </div>
           <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
-            📸 Importador Inteligente de Fotos em Lote (IA)
+            📸 Importar Minhas Fotos em Lote (IA)
           </h2>
           <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
             Selecione várias fotos reais de uma vez. Cada imagem é otimizada (máx. 800px) e a IA

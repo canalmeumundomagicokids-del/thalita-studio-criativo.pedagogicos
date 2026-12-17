@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Check, Eye, Plus } from 'lucide-react';
 import type { Product, SkillCategory } from '../types.ts';
 import { formatBRL, getInstallmentValue, getPixPrice } from '../utils/pricing.ts';
 import { ProductVisual } from './ProductIllustration.tsx';
@@ -10,15 +9,56 @@ interface ProductCardProps {
   onViewDetails: (product: Product) => void;
 }
 
+const CATEGORY_TOP_BORDER: Record<SkillCategory, string> = {
+  'Alfabetização': 'border-t-amber-400',
+  'Cognição': 'border-t-emerald-500',
+  'Linguagem': 'border-t-sky-500',
+  'Coordenação motora': 'border-t-teal-500',
+  'Sócio emocional': 'border-t-rose-400',
+  'Ciências': 'border-t-lime-500',
+  'Rotinas para Autistas': 'border-t-sky-600',
+};
+
 const CATEGORY_TEXT_COLOR: Record<SkillCategory, string> = {
-  'Rotinas para Autistas': 'text-sky-700',
   'Alfabetização': 'text-amber-700',
   'Cognição': 'text-emerald-700',
-  'Linguagem': 'text-sky-800',
+  'Linguagem': 'text-sky-700',
   'Coordenação motora': 'text-teal-700',
   'Sócio emocional': 'text-rose-700',
-  'Ciências': 'text-emerald-800',
+  'Ciências': 'text-green-700',
+  'Rotinas para Autistas': 'text-sky-800',
 };
+
+const CATEGORY_ICON: Record<SkillCategory, string> = {
+  'Alfabetização': '📚',
+  'Cognição': '🧠',
+  'Linguagem': '🗣️',
+  'Coordenação motora': '✋',
+  'Sócio emocional': '💖',
+  'Ciências': '🌱',
+  'Rotinas para Autistas': '🧩',
+};
+
+function getDidacticHint(product: Product): string {
+  switch (product.category) {
+    case 'Rotinas para Autistas':
+      return '2 a 10 anos • Material plastificado com velcro';
+    case 'Alfabetização':
+      return product.allowPersonalization
+        ? '4 a 8 anos • Personalizável com velcro'
+        : '5 a 9 anos • Jogo lúdico plastificado';
+    case 'Cognição':
+      return '3 a 8 anos • Fichas táteis plastificadas';
+    case 'Linguagem':
+      return '2 a 8 anos • Apoio fonoaudiológico e escolar';
+    case 'Coordenação motora':
+      return '3 a 8 anos • Reutilizável apague e escreva';
+    case 'Sócio emocional':
+      return '3 a 10 anos • Cards resistentes de regulação';
+    case 'Ciências':
+      return '3 a 8 anos • Pareamento visual com velcro';
+  }
+}
 
 export function ProductCard({ product, onAddToCart, onViewDetails }: ProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
@@ -33,7 +73,9 @@ export function ProductCard({ product, onAddToCart, onViewDetails }: ProductCard
   };
 
   return (
-    <article className="group flex flex-col bg-white border border-slate-200/90 rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <article
+      className={`group flex flex-col bg-white border border-slate-200/90 border-t-4 ${CATEGORY_TOP_BORDER[product.category]} rounded-2xl overflow-hidden shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md`}
+    >
       <button
         type="button"
         onClick={() => onViewDetails(product)}
@@ -50,22 +92,29 @@ export function ProductCard({ product, onAddToCart, onViewDetails }: ProductCard
 
       <div className="flex-1 flex flex-col p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className={`text-xs font-semibold tracking-wide ${CATEGORY_TEXT_COLOR[product.category]}`}>
-            {product.category}
+          <span
+            className={`inline-flex items-center gap-1.5 text-xs font-bold tracking-wide ${CATEGORY_TEXT_COLOR[product.category]}`}
+          >
+            <span aria-hidden="true">{CATEGORY_ICON[product.category]}</span>
+            <span>{product.category}</span>
           </span>
           {product.allowPersonalization && (
-            <span className="text-[11px] font-medium text-slate-500">
+            <span className="text-[11px] font-semibold text-slate-500">
               Personalizável
             </span>
           )}
         </div>
 
-        <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-2">
+        <h3 className="text-base font-extrabold text-slate-900 leading-snug line-clamp-2">
           {product.name}
         </h3>
 
         <p className="mt-2 text-sm text-slate-600 leading-relaxed line-clamp-2">
           {product.description}
+        </p>
+
+        <p className="mt-2.5 text-xs font-medium text-sky-900 bg-sky-50/75 border border-sky-100 rounded-lg px-2.5 py-1.5 leading-snug">
+          🎯 Ideal para: {getDidacticHint(product)}
         </p>
 
         <div className="mt-auto pt-4">
@@ -74,7 +123,7 @@ export function ProductCard({ product, onAddToCart, onViewDetails }: ProductCard
               <span className="text-xl font-extrabold text-emerald-700 tabular-nums">
                 {formatBRL(pixPrice)}
               </span>
-              <span className="text-xs font-semibold text-emerald-700">
+              <span className="text-xs font-bold text-emerald-700">
                 no Pix (5% OFF)
               </span>
             </div>
@@ -84,36 +133,27 @@ export function ProductCard({ product, onAddToCart, onViewDetails }: ProductCard
             </p>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="mt-4 flex flex-col gap-2">
             <button
               type="button"
               onClick={handleAdd}
-              className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84335] focus-visible:ring-offset-1 ${
+              className={`w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84335] focus-visible:ring-offset-1 ${
                 justAdded
                   ? 'bg-emerald-600 text-white'
-                  : 'bg-[#C84335] text-white hover:bg-[#B4382B]'
+                  : 'bg-[#C84335] text-white hover:bg-[#B4382B] shadow-xs'
               }`}
             >
-              {justAdded ? (
-                <>
-                  <Check className="w-4 h-4 shrink-0" />
-                  <span>Adicionado</span>
-                </>
-              ) : (
-                <>
-                  <Plus className="w-4 h-4 shrink-0" />
-                  <span>Adicionar ao Carrinho</span>
-                </>
-              )}
+              <span>
+                {justAdded ? '✓ Adicionado ao Carrinho!' : '🛒 Adicionar ao Carrinho'}
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => onViewDetails(product)}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 hover:border-slate-300 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-sky-50 hover:border-sky-200 hover:text-sky-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
-              <Eye className="w-4 h-4 shrink-0 text-sky-600" />
-              <span>Ver Detalhes</span>
+              <span>👁️ Ver Detalhes Pedagógicos</span>
             </button>
           </div>
         </div>
