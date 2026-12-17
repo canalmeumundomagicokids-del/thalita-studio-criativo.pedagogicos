@@ -1,0 +1,6 @@
+{
+  "name": "Thalita Criativa • Recursos Pedagógicos",
+  "description": "Catálogo digital de materiais pedagógicos plastificados e recursos educativos para crianças autistas (TEA), pais, escolas, fonoaudiólogos e terapeutas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

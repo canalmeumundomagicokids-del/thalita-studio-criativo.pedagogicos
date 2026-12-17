@@ -1,0 +1,122 @@
+import { MessageCircle, Search, ShoppingBag, X } from 'lucide-react';
+import { WHATSAPP_NUMBER } from '../utils/pricing.ts';
+
+interface HeaderProps {
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  cartCount: number;
+  onOpenCart: () => void;
+  isAdminRoute: boolean;
+  onNavigateHome: () => void;
+}
+
+export function Header({
+  searchQuery,
+  onSearchChange,
+  cartCount,
+  onOpenCart,
+  isAdminRoute,
+  onNavigateHome,
+}: HeaderProps) {
+  return (
+    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-100">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between gap-3 h-14 sm:h-16">
+          <button
+            type="button"
+            onClick={onNavigateHome}
+            className="text-left font-bold text-sm sm:text-base lg:text-lg tracking-tight text-slate-900 truncate whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-md"
+          >
+            Thalita Criativa • Recursos Pedagógicos
+          </button>
+
+          {!isAdminRoute && (
+            <div className="hidden md:flex flex-1 max-w-md mx-4">
+              <div className="relative w-full">
+                <Search
+                  className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  placeholder="O que você está buscando? Ex: rotina visual, alfabetização, emoções..."
+                  aria-label="Buscar recursos pedagógicos"
+                  className="w-full h-10 pl-10 pr-9 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100 transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => onSearchChange('')}
+                    aria-label="Limpar busca"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Falar no WhatsApp"
+              title="Atendimento via WhatsApp"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              <MessageCircle className="w-5 h-5" />
+            </a>
+
+            {!isAdminRoute && (
+              <button
+                type="button"
+                onClick={onOpenCart}
+                aria-label={`Abrir carrinho com ${cartCount} ${cartCount === 1 ? 'item' : 'itens'}`}
+                className="relative inline-flex items-center gap-2 h-10 px-3.5 rounded-xl bg-[#C84335] text-white text-sm font-semibold hover:bg-[#B4382B] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84335] focus-visible:ring-offset-2"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span className="hidden sm:inline">Carrinho</span>
+                <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-white/20 text-xs font-bold tabular-nums">
+                  {cartCount}
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {!isAdminRoute && (
+          <div className="pb-2.5 md:hidden">
+            <div className="relative w-full">
+              <Search
+                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="O que você está buscando? Ex: rotina visual, alfabetização, emoções..."
+                aria-label="Buscar recursos pedagógicos"
+                className="w-full h-10 pl-9 pr-9 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  aria-label="Limpar busca"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
