@@ -2,199 +2,297 @@ import type { Product } from '../types.ts';
 
 export const INITIAL_PRODUCTS: Product[] = [
   {
-    id: 'prod-1',
-    name: 'Quadro de Rotina Visual Diária com 40 Pictogramas em Velcro',
-    category: 'Rotinas para Autistas',
-    price: 54.9,
-    description:
-      'Ajuda na previsibilidade e redução da ansiedade, organizando tarefas da manhã, tarde e noite.',
-    pedagogicalObjective:
-      'Promove autonomia, segurança emocional e compreensão da sequência temporal do dia para crianças autistas (TEA) ou em fase de organização de hábitos.',
-    finishDetails:
-      'Prancha A4 plastificada em Polaseal rígido de alta gramatura, cantos arredondados para segurança e 40 fichas ilustradas com velcro resistente.',
-    allowPersonalization: true,
-    imageUrl: '/src/assets/images/prod_rotina_visual_1797471138681.jpg',
-  },
-  {
-    id: 'prod-2',
-    name: 'Prancha de Comunicação Alternativa — Refeições e Necessidades',
-    category: 'Rotinas para Autistas',
-    price: 36.9,
-    description:
-      'Material plastificado resistente com pictogramas claros e velcro para facilitar a comunicação funcional.',
-    pedagogicalObjective:
-      'Amplia a comunicação expressiva e funcional de crianças não verbais ou com atraso de fala, reduzindo frustrações no dia a dia em casa e na escola.',
-    finishDetails:
-      'Base plastificada impermeável e higienizável com pictogramas de alto contraste e fixação em velcro durável.',
-    allowPersonalization: true,
-    illustrationKey: 'comunicacao_alternativa',
-  },
-  {
-    id: 'prod-3',
-    name: 'Bingo das Sílabas e Alfabetização Lúdica',
-    category: 'Alfabetização',
-    price: 49.0,
-    description:
-      'Jogo educativo plastificado para estimular leitura, atenção compartilhada e consciência fonológica.',
-    pedagogicalObjective:
-      'Desenvolve o reconhecimento de sílabas simples e complexas, associação som-grafema, troca de turnos e foco sustentado em atividades em grupo ou individuais.',
-    finishDetails:
-      'Cartelas e fichas silábicas totalmente plastificadas, resistentes à umidade e manuseio contínuo em consultórios e salas de aula.',
-    allowPersonalization: false,
-    imageUrl: '/src/assets/images/prod_bingo_silabas_1797471138537.jpg',
-  },
-  {
-    id: 'prod-4',
-    name: 'Prancha Personalizável "Aprendendo Meu Nome"',
-    category: 'Alfabetização',
-    price: 45.0,
-    description:
-      'Recurso exclusivo personalizado com o nome da criança, foto opcional e letras móveis em velcro.',
-    pedagogicalObjective:
-      'Fortalece a identidade pessoal, reconhecimento visual das letras do próprio nome, pareamento letra a letra e iniciação à escrita com caneta apague-e-escreva.',
-    finishDetails:
-      'Prancha personalizada plastificada com espaço para foto, letras móveis em velcro e linha pautada reutilizável.',
-    allowPersonalization: true,
-    illustrationKey: 'aprendendo_nome',
-  },
-  {
-    id: 'prod-5',
-    name: 'Jogo Pareamento de Sombras e Discriminação Visual',
-    category: 'Cognição',
-    price: 46.0,
-    description:
-      'Desenvolve percepção visual, foco, memória e pareamento lógico.',
-    pedagogicalObjective:
-      'Estimula funções executivas, atenção seletiva, reconhecimento de contornos e categorização visual através de associação figura-sombra.',
-    finishDetails:
-      'Tabuleiros e cartas plastificadas com acabamento brilhante limpo, cantos arredondados e velcro para encaixe firme.',
-    allowPersonalization: false,
-    imageUrl: '/src/assets/images/prod_pareamento_sombras_1797471139147.jpg',
-  },
-  {
-    id: 'prod-6',
-    name: 'Construindo os Números e Quantidades (1 ao 20)',
-    category: 'Cognição',
-    price: 42.0,
-    description:
-      'Atividade interativa com números móveis para associação numérica e raciocínio lógico.',
-    pedagogicalObjective:
-      'Trabalha contagem um-a-um, correspondência entre numeral e quantidade, sequência numérica do 1 ao 20 e noções iniciais de soma.',
-    finishDetails:
-      'Fichas numeradas e marcadores táteis plastificados com velcro, fáceis de limpar após cada sessão terapêutica.',
-    allowPersonalization: true,
-    illustrationKey: 'numeros_quantidades',
-  },
-  {
-    id: 'prod-7',
-    name: 'Livro Interativo "Minhas Primeiras 100 Palavras" Plastificado',
-    category: 'Linguagem',
-    price: 44.9,
-    description:
-      'Recurso tátil com fichas removíveis em velcro para ampliar o vocabulário e nomeação.',
-    pedagogicalObjective:
-      'Incentiva a nomeação espontânea, categorização semântica (frutas, animais, objetos, brinquedos) e construção de frases curtas.',
-    finishDetails:
-      'Apostila encadernada com páginas inteiramente plastificadas e 100 fichas ilustrativas com velcro.',
-    allowPersonalization: true,
-    imageUrl: '/src/assets/images/prod_primeiras_palavras_1797471138806.jpg',
-  },
-  {
-    id: 'prod-8',
-    name: 'Kit Estímulo de Fala e Articulação (Ideal para Fonoaudiólogos e Pais)',
-    category: 'Linguagem',
-    price: 79.0,
-    description:
-      'Cartões ilustrados para treino de fonemas, sopro e expressão verbal.',
-    pedagogicalObjective:
-      'Auxilia na estimulação fonoaudiológica de pontos articulatórios, onomatopeias, consciência fonoarticulatória e fluência verbal lúdica.',
-    finishDetails:
-      'Conjunto completo de cartões plastificados em tamanho ergonômico para mãos pequenas, alta durabilidade e higienização simples.',
-    allowPersonalization: true,
-    illustrationKey: 'estimulo_fala',
-  },
-  {
-    id: 'prod-9',
-    name: 'Escrevendo as Letras — Cursiva e Bastão (Apague e Escreva)',
+    id: 'prod-e669a001',
+    name: 'livro grafomotor rosa a4',
     category: 'Coordenação motora',
-    price: 48.0,
+    price: 45,
     description:
-      'Fichas plastificadas reutilizáveis (acompanha caneta) para treino de coordenação motora fina e traçado.',
+      'Livro A4 plastificado com atividades grafomotoras reutilizáveis para estimular o traçado, firmeza no lápis e coordenação motora fina.',
     pedagogicalObjective:
-      'Aperfeiçoa a direcionalidade da escrita em letra bastão e cursiva, controle de pressão manual e memória motora alfabética.',
+      'Desenvolve controle motor fino, planejamento visomotor e preparação para a escrita de forma lúdica com fichas apague e escreva.',
     finishDetails:
-      'Kit com alfabeto completo plastificado para uso infinito com marcador para quadro branco (acompanha 1 caneta com apagador).',
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e acabamento durável para uso contínuo.',
     allowPersonalization: true,
-    illustrationKey: 'escrevendo_letras',
+    imageUrl: '/src/assets/images/products/prod-e669a001.jpg',
   },
   {
-    id: 'prod-10',
-    name: 'Prancha de Traçados, Labirintos e Pinça',
+    id: 'prod-fdc42689',
+    name: 'livro associacao a4',
+    category: 'Cognição',
+    price: 45,
+    description:
+      'Livro interativo A4 plastificado com fichas removíveis em velcro para trabalhar associação lógica, percepção visual e atenção.',
+    pedagogicalObjective:
+      'Estimula o raciocínio lógico, comparação entre elementos, categorização e atenção sustentada em casa, escola ou terapia.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados, velcro firme e alta durabilidade.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-fdc42689.jpg',
+  },
+  {
+    id: 'prod-807cfc1b',
+    name: 'categorizando ambientes a4',
+    category: 'Ciências',
+    price: 45,
+    description:
+      'Recurso A4 plastificado com velcro para identificar e classificar objetos e elementos de acordo com cada ambiente.',
+    pedagogicalObjective:
+      'Promove conhecimento de mundo, categorização semântica, noção espacial e vocabulário funcional sobre ambientes do cotidiano.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e peças móveis em velcro.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-807cfc1b.jpg',
+  },
+  {
+    id: 'prod-6da1b90d',
+    name: 'quadro rotina a4 (1)',
+    category: 'Rotinas para Autistas',
+    price: 45,
+    description:
+      'Quadro de rotina visual A4 plastificado com pictogramas em velcro para organizar tarefas diárias com previsibilidade e tranquilidade.',
+    pedagogicalObjective:
+      'Ajuda crianças autistas (TEA) a anteciparem atividades do dia, reduzindo a ansiedade e fortalecendo a autonomia.',
+    finishDetails:
+      'Prancha A4 plastificada em Polaseal rígido com cantos arredondados e fichas ilustradas em velcro resistente.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-6da1b90d.jpg',
+  },
+  {
+    id: 'prod-7e595fee',
+    name: 'vida diaria avds a4',
+    category: 'Rotinas para Autistas',
+    price: 45,
+    description:
+      'Recurso A4 plastificado focado em Atividades de Vida Diária (AVDs) com passo a passo visual e velcro para estimular a independência.',
+    pedagogicalObjective:
+      'Apoia o treino sequencial de autocuidado, higiene e hábitos diários para crianças com TEA e em fase de desenvolvimento.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados, higienizável e com velcro durável.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-7e595fee.jpg',
+  },
+  {
+    id: 'prod-9e2cbc9c',
+    name: 'livro pareamento a4 (1)',
+    category: 'Cognição',
+    price: 45,
+    description:
+      'Livro A4 plastificado com atividades de pareamento visual em velcro para estimular foco, discriminação e memória.',
+    pedagogicalObjective:
+      'Desenvolve atenção seletiva, reconhecimento de formas e correspondência visual um-a-um de maneira concreta e acessível.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e fichas destacáveis em velcro.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-9e2cbc9c.jpg',
+  },
+  {
+    id: 'prod-c2e89bcf',
+    name: 'livro ingles a4',
+    category: 'Linguagem',
+    price: 45,
+    description:
+      'Livro interativo A4 plastificado para ampliar o vocabulário em inglês de forma visual, lúdica e tátil com fichas em velcro.',
+    pedagogicalObjective:
+      'Estimula a nomeação, associação palavra-imagem e contato inicial bilíngue para crianças em idade pré-escolar e escolar.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e acabamento durável.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-c2e89bcf.jpg',
+  },
+  {
+    id: 'prod-9dd4ad4c',
+    name: 'livro grafomotor a4',
     category: 'Coordenação motora',
-    price: 42.0,
+    price: 45,
     description:
-      'Estimula o movimento de pinça, firmeza no lápis e coordenação visomotora.',
+      'Livro A4 plastificado apague e escreva com percursos, linhas e traçados progressivos para treino da coordenação motora fina.',
     pedagogicalObjective:
-      'Prepara a musculatura fina da mão para a pré-escrita, desenvolvendo planejamento motor, coordenação olho-mão e controle de traço em curvas e zigue-zagues.',
+      'Fortalece o movimento de pinça, firmeza no lápis, direcionalidade do traço e coordenação olho-mão.',
     finishDetails:
-      'Pranchas frente e verso plastificadas em Polaseal espesso, reutilizáveis com canetinha apagável e adaptáveis para treino de pinça.',
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados, reutilizável com caneta apagável.',
     allowPersonalization: true,
-    illustrationKey: 'tracados_labirintos',
+    imageUrl: '/src/assets/images/products/prod-9dd4ad4c.jpg',
   },
   {
-    id: 'prod-11',
-    name: 'Kit Monstrinhos das Emoções — Regulação Emocional',
+    id: 'prod-cf4805c2',
+    name: 'coordenacao motora a4 (1)',
+    category: 'Coordenação motora',
+    price: 45,
+    description:
+      'Pranchas A4 plastificadas de coordenação motora para treino de movimentos, encaixes e traçados preparatórios da escrita.',
+    pedagogicalObjective:
+      'Estimula destreza manual, planejamento motor fino e controle de pressão de forma divertida e reutilizável.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e acabamento lavável.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-cf4805c2.jpg',
+  },
+  {
+    id: 'prod-539254df',
+    name: 'kit cores e formas a4 (1)',
+    category: 'Cognição',
+    price: 45,
+    description:
+      'Kit A4 plastificado com peças móveis em velcro para identificação, classificação e pareamento de cores e formas geométricas.',
+    pedagogicalObjective:
+      'Trabalha discriminação visual, conceitos básicos de geometria, classificação e raciocínio lógico infantil.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e velcro de alta fixação.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-539254df.jpg',
+  },
+  {
+    id: 'prod-5b2cd3e6',
+    name: 'kit educativo tea a4 (1)',
+    category: 'Rotinas para Autistas',
+    price: 45,
+    description:
+      'Kit pedagógico A4 plastificado estruturado especialmente para crianças com TEA, reunindo atividades visuais e táteis com velcro.',
+    pedagogicalObjective:
+      'Favorece previsibilidade, engajamento visual, comunicação funcional e aprendizado estruturado sem sobrecarga sensorial.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e peças em velcro durável.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-5b2cd3e6.jpg',
+  },
+  {
+    id: 'prod-c79b3012',
+    name: 'caixa sensorial a4 (1)',
     category: 'Sócio emocional',
-    price: 69.0,
+    price: 45,
     description:
-      'Cards plastificados para identificar alegria, tristeza, raiva, medo e estratégias de calma.',
+      'Recurso A4 plastificado pensado para acolhimento, regulação sensorial, calma e expressão das emoções no dia a dia.',
     pedagogicalObjective:
-      'Ajuda a criança a reconhecer sentimentos em si e nos outros, validar emoções e escolher estratégias concretas de autorregulação.',
+      'Auxilia na autorregulação emocional, redução de sobrecarga sensorial e construção de estratégias de calma.',
     finishDetails:
-      'Cards ilustrados + termômetro das emoções plastificado com marcador móvel e cantos arredondados.',
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e acabamento durável.',
     allowPersonalization: true,
-    imageUrl: '/src/assets/images/prod_monstrinhos_emocoes_1797471138747.jpg',
+    imageUrl: '/src/assets/images/products/prod-c79b3012.jpg',
   },
   {
-    id: 'prod-12',
-    name: 'Baralho das Expressões e Situações Sociais',
+    id: 'prod-b732a676',
+    name: 'livro musical a4',
+    category: 'Linguagem',
+    price: 45,
+    description:
+      'Livro interativo A4 plastificado com fichas musicais em velcro para estimular fala, ritmo, canto e atenção compartilhada.',
+    pedagogicalObjective:
+      'Incentiva a expressão verbal, memória auditiva, imitação vocal e interação lúdica entre criança, pais e terapeutas.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e fichas removíveis em velcro.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-b732a676.jpg',
+  },
+  {
+    id: 'prod-03bec7bf',
+    name: 'apostila atividades a4 (1)',
+    category: 'Alfabetização',
+    price: 45,
+    description:
+      'Apostila A4 plastificada com atividades de leitura, letras e consciência fonológica para aprendizado prático e reutilizável.',
+    pedagogicalObjective:
+      'Estimula o reconhecimento alfabético, formação de sílabas e primeiras palavras de forma estruturada e acolhedora.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e acabamento durável.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-03bec7bf.jpg',
+  },
+  {
+    id: 'prod-f782724e',
+    name: 'apostila atividades a4',
+    category: 'Alfabetização',
+    price: 45,
+    description:
+      'Apostila educativa A4 plastificada com propostas interativas de alfabetização para uso em casa, consultório ou sala de aula.',
+    pedagogicalObjective:
+      'Desenvolve atenção compartilhada, identificação de letras e ampliação do repertório de leitura inicial.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e alta durabilidade.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-f782724e.jpg',
+  },
+  {
+    id: 'prod-4964fa81',
+    name: 'quadro rotina a4',
+    category: 'Rotinas para Autistas',
+    price: 45,
+    description:
+      'Quadro de rotina visual A4 plastificado com cartões em velcro para estruturar a rotina da criança com clareza e carinho.',
+    pedagogicalObjective:
+      'Promove segurança emocional, compreensão temporal da rotina e autonomia nas transições entre atividades.',
+    finishDetails:
+      'Prancha A4 plastificada em Polaseal resistente com cantos arredondados e velcro firme.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-4964fa81.jpg',
+  },
+  {
+    id: 'prod-56d5159a',
+    name: 'livro pareamento a4',
+    category: 'Cognição',
+    price: 45,
+    description:
+      'Livro A4 plastificado de pareamento com fichas em velcro para desenvolver associação visual, concentração e raciocínio.',
+    pedagogicalObjective:
+      'Aprimora a percepção de detalhes, correspondência visual e concentração em sessões terapêuticas e pedagógicas.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e velcro durável.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-56d5159a.jpg',
+  },
+  {
+    id: 'prod-2816b9fa',
+    name: 'coordenacao motora a4',
+    category: 'Coordenação motora',
+    price: 45,
+    description:
+      'Recurso A4 plastificado reutilizável para estimular firmeza manual, traçados guiados e coordenação visomotora.',
+    pedagogicalObjective:
+      'Prepara a musculatura fina da mão para a escrita e fortalece a coordenação entre visão e movimento.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados para uso repetido.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-2816b9fa.jpg',
+  },
+  {
+    id: 'prod-87bd649d',
+    name: 'kit cores e formas a4',
+    category: 'Cognição',
+    price: 45,
+    description:
+      'Kit interativo A4 plastificado com peças em velcro para aprender cores, formas e pareamento lógico de maneira divertida.',
+    pedagogicalObjective:
+      'Desenvolve reconhecimento cromático, diferenciação geométrica e raciocínio lógico infantil.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e velcro durável.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-87bd649d.jpg',
+  },
+  {
+    id: 'prod-ff636f9c',
+    name: 'kit educativo tea a4',
+    category: 'Rotinas para Autistas',
+    price: 45,
+    description:
+      'Kit completo A4 plastificado desenvolvido para apoio ao TEA, combinando estímulos visuais, rotina e pareamento tátil.',
+    pedagogicalObjective:
+      'Estimula autonomia, atenção compartilhada, organização visual e habilidades funcionais no atendimento ao TEA.',
+    finishDetails:
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e acabamento artesanal.',
+    allowPersonalization: true,
+    imageUrl: '/src/assets/images/products/prod-ff636f9c.jpg',
+  },
+  {
+    id: 'prod-f2c764e5',
+    name: 'caixa sensorial a4',
     category: 'Sócio emocional',
-    price: 45.0,
+    price: 45,
     description:
-      'Ajuda a compreender expressões faciais, empatia e combinados de convivência.',
+      'Material A4 plastificado voltado à exploração sensorial, regulação emocional e construção de momentos de calma.',
     pedagogicalObjective:
-      'Favorece a leitura de pistas sociais, compreensão de causa e consequência em interações cotidianas e desenvolvimento de habilidades sociais.',
+      'Favorece a identificação de sensações e emoções, apoiando a regulação e o bem-estar da criança.',
     finishDetails:
-      'Baralho pedagógico com cartas plastificadas de alta resistência, fáceis de manusear e guardar.',
-    allowPersonalization: false,
-    illustrationKey: 'baralho_expressoes',
-  },
-  {
-    id: 'prod-13',
-    name: 'Animais da Fazenda e Seus Habitats — Pareamento Interativo',
-    category: 'Ciências',
-    price: 49.9,
-    description:
-      'Explora os animais, sons e ambientes naturais de forma visual e tátil.',
-    pedagogicalObjective:
-      'Desenvolve conhecimento de mundo, associação animal-habitat, estimulação sonora e raciocínio classificatório.',
-    finishDetails:
-      'Cenários ilustrados plastificados com animais destacáveis em velcro para montagem tátil repetida.',
-    allowPersonalization: false,
-    illustrationKey: 'animais_fazenda',
-  },
-  {
-    id: 'prod-14',
-    name: 'Estações do Ano, Clima e Corpo Humano Plastificado',
-    category: 'Ciências',
-    price: 52.0,
-    description:
-      'Fichas interativas com velcro para aprender sobre natureza, clima e partes do corpo.',
-    pedagogicalObjective:
-      'Promove consciência corporal, percepção climática, escolha adequada de vestimentas e vocabulário científico inicial.',
-    finishDetails:
-      'Pranchas temáticas plastificadas com peças móveis em velcro e acabamento lavável e durável.',
+      'Material plastificado resistente em Polaseal A4 com cantos arredondados e acabamento durável.',
     allowPersonalization: true,
-    illustrationKey: 'estacoes_clima',
+    imageUrl: '/src/assets/images/products/prod-f2c764e5.jpg',
   },
 ];
