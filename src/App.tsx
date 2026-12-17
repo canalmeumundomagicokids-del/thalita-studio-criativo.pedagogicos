@@ -11,6 +11,12 @@ import { ProductDetailModal } from './components/ProductDetailModal.tsx';
 import { CartDrawer } from './components/CartDrawer.tsx';
 import { AdminPanel } from './components/AdminPanel.tsx';
 import { Footer } from './components/Footer.tsx';
+import {
+  PersonalizationBanner,
+  PersonalizationPopup,
+} from './components/PersonalizationSectionAndPopup.tsx';
+import { TrustAndStorySections } from './components/TrustAndStorySections.tsx';
+import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton.tsx';
 
 const CART_STORAGE_KEY = 'thalita_criativa_cart_v1';
 
@@ -254,10 +260,16 @@ export default function App() {
               </div>
             )}
           </section>
+
+          <PersonalizationBanner />
+          <TrustAndStorySections />
         </main>
       )}
 
       <Footer onNavigateAdmin={() => navigate('/admin')} />
+
+      {!isAdminRoute && <FloatingWhatsAppButton />}
+      <PersonalizationPopup disabled={isAdminRoute} />
 
       {selectedProduct && (
         <ProductDetailModal

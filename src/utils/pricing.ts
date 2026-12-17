@@ -2,6 +2,8 @@ import type { CartItem, DeliveryOption, PaymentMethod } from '../types.ts';
 
 export const WHATSAPP_NUMBER = '5511960545145';
 export const WHATSAPP_DISPLAY = '(11) 96054-5145';
+export const CUSTOM_QUOTE_WHATSAPP_URL =
+  'https://wa.me/5511960545145?text=Ol%C3%A1%2C%20Thalita!%20Gostaria%20de%20um%20or%C3%A7amento%20personalizado%20com%20nome%2Ffoto%20para%20uma%20crian%C3%A7a.';
 
 export function formatBRL(value: number): string {
   return value.toLocaleString('pt-BR', {
@@ -10,12 +12,12 @@ export function formatBRL(value: number): string {
   });
 }
 
-export function getPixPrice(cardPrice: number): number {
-  return Math.round(cardPrice * 0.95 * 100) / 100;
+export function getPixPrice(basePrice: number): number {
+  return Math.round(basePrice * 0.95 * 100) / 100;
 }
 
-export function getInstallmentValue(cardPrice: number, installments = 3): number {
-  return Math.round((cardPrice / installments) * 100) / 100;
+export function getInstallmentValue(basePrice: number, installments = 3): number {
+  return Math.round((basePrice / installments) * 100) / 100;
 }
 
 export function buildWhatsAppOrderUrl(params: {
@@ -27,10 +29,9 @@ export function buildWhatsAppOrderUrl(params: {
 }): string {
   const { customerName, items, paymentMethod, deliveryOption, deliveryNotes } = params;
 
-  const subtotalCard = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const subtotalPix = getPixPrice(subtotalCard);
-  const installment3x = getInstallmentValue(subtotalCard, 3);
-  const halfEntry = Math.round((subtotalCard / 2) * 100) / 100;
+  const subtotalBase = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const subtotalPix = getPixPrice(subtotalBase);
+  const halfEntry = Math.round((subtotalBase / 2) * 100) / 100;
 
   const lines: string[] = [
     'Olá, Thalita Criativa! Gostaria de fazer um pedido pelo catálogo digital:',
@@ -56,20 +57,20 @@ export function buildWhatsAppOrderUrl(params: {
   let finalAmountLabel = '';
 
   if (paymentMethod === 'pix') {
-    paymentLabel = 'Pix à vista (5% OFF)';
-    finalAmountLabel = `${formatBRL(subtotalPix)} (valor original ${formatBRL(subtotalCard)})`;
-  } else if (paymentMethod === 'split50' && subtotalCard > 100) {
-    paymentLabel = '50% de entrada + 50% na entrega (valor integral)';
-    finalAmountLabel = `${formatBRL(subtotalCard)} (${formatBRL(halfEntry)} entrada + ${formatBRL(halfEntry)} na entrega)`;
+    paymentLabel = 'Pix à vista (100% — 5% OFF)';
+    finalAmountLabel = `${formatBRL(subtotalPix)} (valor original ${formatBRL(subtotalBase)})`;
+  } else if (paymentMethod === 'split50' && subtotalBase > 100) {
+    paymentLabel = 'Pix em 2x (50% entrada + 50% na entrega — valor integral)';
+    finalAmountLabel = `${formatBRL(subtotalBase)} (${formatBRL(halfEntry)} entrada + ${formatBRL(halfEntry)} na entrega)`;
   } else {
-    paymentLabel = 'Cartão (até 3x sem juros)';
-    finalAmountLabel = `${formatBRL(subtotalCard)} (ou até 3x de ${formatBRL(installment3x)} sem juros)`;
+    paymentLabel = 'Link de Pagamento (Cartão — com taxa da operadora)';
+    finalAmountLabel = `${formatBRL(subtotalBase)} (+ taxa da operadora no link)`;
   }
 
   const deliveryLabel =
     deliveryOption === 'retirada'
-      ? 'Retirada em São Mateus (SP)'
-      : `Envio via Correios para todo o Brasil${deliveryNotes?.trim() ? ` (${deliveryNotes.trim()})` : ''}`;
+      ? 'Retirada em São Mateus (SP) • Prazo de confecção: até 10 dias úteis'
+      : `Envio via Correios para todo o Brasil${deliveryNotes?.trim() ? ` (${deliveryNotes.trim()})` : ''} • Prazo de confecção: até 10 dias úteis + Correios`;
 
   lines.push(`*Forma de Pagamento:* ${paymentLabel}`);
   lines.push(`*Total:* ${finalAmountLabel}`);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Product, SkillCategory } from '../types.ts';
-import { formatBRL, getInstallmentValue, getPixPrice } from '../utils/pricing.ts';
+import { formatBRL, getPixPrice } from '../utils/pricing.ts';
 import { ProductVisual } from './ProductIllustration.tsx';
 
 interface ProductCardProps {
@@ -13,7 +13,7 @@ const CATEGORY_TOP_BORDER: Record<SkillCategory, string> = {
   'Alfabetização': 'border-t-amber-400',
   'Cognição': 'border-t-emerald-500',
   'Linguagem': 'border-t-sky-500',
-  'Coordenação motora': 'border-t-teal-500',
+  'Coordenação motora': 'border-t-violet-500',
   'Sócio emocional': 'border-t-rose-400',
   'Ciências': 'border-t-lime-500',
   'Rotinas para Autistas': 'border-t-sky-600',
@@ -23,7 +23,7 @@ const CATEGORY_TEXT_COLOR: Record<SkillCategory, string> = {
   'Alfabetização': 'text-amber-700',
   'Cognição': 'text-emerald-700',
   'Linguagem': 'text-sky-700',
-  'Coordenação motora': 'text-teal-700',
+  'Coordenação motora': 'text-violet-700',
   'Sócio emocional': 'text-rose-700',
   'Ciências': 'text-green-700',
   'Rotinas para Autistas': 'text-sky-800',
@@ -44,17 +44,15 @@ function getDidacticHint(product: Product): string {
     case 'Rotinas para Autistas':
       return '2 a 10 anos • Material plastificado com velcro';
     case 'Alfabetização':
-      return product.allowPersonalization
-        ? '4 a 8 anos • Personalizável com velcro'
-        : '5 a 9 anos • Jogo lúdico plastificado';
+      return '4 a 9 anos • Material plastificado com velcro';
     case 'Cognição':
       return '3 a 8 anos • Fichas táteis plastificadas';
     case 'Linguagem':
-      return '2 a 8 anos • Apoio fonoaudiológico e escolar';
+      return '2 a 8 anos • Estímulo fonoaudiológico e escolar';
     case 'Coordenação motora':
       return '3 a 8 anos • Reutilizável apague e escreva';
     case 'Sócio emocional':
-      return '3 a 10 anos • Cards resistentes de regulação';
+      return '3 a 10 anos • Cards ilustrados e resistentes';
     case 'Ciências':
       return '3 a 8 anos • Pareamento visual com velcro';
   }
@@ -64,7 +62,6 @@ export function ProductCard({ product, onAddToCart, onViewDetails }: ProductCard
   const [justAdded, setJustAdded] = useState(false);
 
   const pixPrice = getPixPrice(product.price);
-  const installment3x = getInstallmentValue(product.price, 3);
 
   const handleAdd = () => {
     onAddToCart(product);
@@ -99,7 +96,7 @@ export function ProductCard({ product, onAddToCart, onViewDetails }: ProductCard
             <span>{product.category}</span>
           </span>
           {product.allowPersonalization && (
-            <span className="text-[11px] font-semibold text-slate-500">
+            <span className="text-[11px] font-semibold text-violet-700">
               Personalizável
             </span>
           )}
@@ -113,7 +110,7 @@ export function ProductCard({ product, onAddToCart, onViewDetails }: ProductCard
           {product.description}
         </p>
 
-        <p className="mt-2.5 text-xs font-medium text-sky-900 bg-sky-50/75 border border-sky-100 rounded-lg px-2.5 py-1.5 leading-snug">
+        <p className="mt-2.5 text-xs font-semibold text-sky-900 bg-sky-50/80 border border-sky-100 rounded-lg px-2.5 py-1.5 leading-snug">
           🎯 Ideal para: {getDidacticHint(product)}
         </p>
 
@@ -124,12 +121,14 @@ export function ProductCard({ product, onAddToCart, onViewDetails }: ProductCard
                 {formatBRL(pixPrice)}
               </span>
               <span className="text-xs font-bold text-emerald-700">
-                no Pix (5% OFF)
+                no Pix à vista (5% OFF)
               </span>
             </div>
             <p className="mt-0.5 text-xs sm:text-[13px] text-slate-600 tabular-nums">
-              ou <span className="font-semibold text-slate-800">{formatBRL(product.price)}</span> no cartão · até 3x de{' '}
-              <span className="font-semibold text-slate-800">{formatBRL(installment3x)}</span> sem juros
+              Valor integral: <span className="font-bold text-slate-800">{formatBRL(product.price)}</span>
+              {product.price > 100
+                ? ' · ou 2x no Pix (50%+50%)'
+                : ' · ou Link de Pagamento'}
             </p>
           </div>
 

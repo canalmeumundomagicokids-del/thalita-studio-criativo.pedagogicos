@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Check, Plus, ShieldCheck, Sparkles, Target, X } from 'lucide-react';
+import { Check, Package, Plus, ShieldCheck, Sparkles, Target, X } from 'lucide-react';
 import type { Product } from '../types.ts';
-import { formatBRL, getInstallmentValue, getPixPrice } from '../utils/pricing.ts';
+import { formatBRL, getPixPrice } from '../utils/pricing.ts';
 import { ProductVisual } from './ProductIllustration.tsx';
 
 interface ProductDetailModalProps {
@@ -19,7 +19,7 @@ export function ProductDetailModal({
   const [added, setAdded] = useState(false);
 
   const pixPrice = getPixPrice(product.price);
-  const installment3x = getInstallmentValue(product.price, 3);
+  const halfPrice = Math.round((product.price / 2) * 100) / 100;
 
   const handleAdd = () => {
     onAddToCart(product, childName.trim() || undefined);
@@ -61,7 +61,7 @@ export function ProductDetailModal({
 
         <div className="p-5 sm:p-7 space-y-5">
           <div>
-            <p className="text-xs font-semibold text-sky-700 uppercase tracking-wider">
+            <p className="text-xs font-bold text-sky-700 uppercase tracking-wider">
               {product.category}
             </p>
             <h2
@@ -75,18 +75,20 @@ export function ProductDetailModal({
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
+          <div className="p-4 rounded-xl bg-emerald-50/75 border border-emerald-200/70 space-y-1">
             <div className="flex items-baseline gap-2 flex-wrap">
               <span className="text-2xl font-extrabold text-emerald-800 tabular-nums">
                 {formatBRL(pixPrice)}
               </span>
-              <span className="text-sm font-semibold text-emerald-700">
-                no Pix à vista (5% OFF)
+              <span className="text-sm font-bold text-emerald-700">
+                no Pix à vista (100% — 5% OFF)
               </span>
             </div>
-            <p className="mt-1 text-sm text-slate-700 tabular-nums">
-              Valor no cartão: <span className="font-semibold">{formatBRL(product.price)}</span> · até 3x de{' '}
-              <span className="font-semibold">{formatBRL(installment3x)}</span> sem juros
+            <p className="text-sm text-slate-700 tabular-nums">
+              Valor integral: <span className="font-bold">{formatBRL(product.price)}</span>
+              {product.price > 100
+                ? ` · Pix em 2x de ${formatBRL(halfPrice)} (50% entrada + 50% entrega)`
+                : ' · ou Link de Pagamento (cartão com taxa da operadora)'}
             </p>
           </div>
 
@@ -110,24 +112,28 @@ export function ProductDetailModal({
                 </p>
               </div>
             </div>
+
+            <div className="flex items-start gap-3">
+              <Package className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-bold text-slate-900">Produto Físico Artesanal</h3>
+                <p className="mt-0.5 text-slate-600 leading-relaxed">
+                  Confecção em até 10 dias úteis + prazo dos Correios para todo o Brasil (ou retirada em São Mateus - SP).
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-100">
+          <div className="p-4 rounded-xl bg-violet-50/70 border border-violet-200/70">
             <label
               htmlFor="child-name-input"
               className="flex items-center gap-2 text-sm font-bold text-slate-900"
             >
-              <Sparkles className="w-4 h-4 text-sky-600" />
-              <span>
-                {product.allowPersonalization
-                  ? 'Personalizar com o nome da criança (opcional)'
-                  : 'Observação ou nome da criança para o pedido (opcional)'}
-              </span>
+              <Sparkles className="w-4 h-4 text-violet-600" />
+              <span>Personalizar com o nome da criança (opcional)</span>
             </label>
             <p className="mt-1 text-xs text-slate-600">
-              {product.allowPersonalization
-                ? 'Este recurso pode ser personalizado com o nome da criança sem custo adicional.'
-                : 'Se desejar enviar alguma observação de preferência ou nome do aluno/paciente, informe abaixo.'}
+              Adaptamos o material de acordo com o nome da criança para tornar a experiência mais acolhedora.
             </p>
             <input
               id="child-name-input"
@@ -136,7 +142,7 @@ export function ProductDetailModal({
               onChange={(e) => setChildName(e.target.value)}
               placeholder="Ex: Lucas, Maria Eduarda..."
               maxLength={40}
-              className="mt-2.5 w-full h-11 px-3.5 rounded-xl bg-white border border-sky-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
+              className="mt-2.5 w-full h-11 px-3.5 rounded-xl bg-white border border-violet-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
             />
           </div>
 
@@ -158,7 +164,7 @@ export function ProductDetailModal({
               ) : (
                 <>
                   <Plus className="w-5 h-5" />
-                  <span>+ Adicionar ao Carrinho</span>
+                  <span>🛒 Adicionar ao Carrinho</span>
                 </>
               )}
             </button>

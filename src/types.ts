@@ -33,7 +33,9 @@ export type IllustrationKey =
   | 'tracados_labirintos'
   | 'baralho_expressoes'
   | 'animais_fazenda'
-  | 'estacoes_clima';
+  | 'estacoes_clima'
+  | 'opostos_ilustrado'
+  | 'fichario_pecs';
 
 export interface Product {
   id: string;
@@ -55,5 +57,5 @@ export interface CartItem {
   childName?: string;
 }
 
-export type PaymentMethod = 'pix' | 'card' | 'split50';
+export type PaymentMethod = 'pix' | 'split50' | 'card_link';
 export type DeliveryOption = 'correios' | 'retirada';

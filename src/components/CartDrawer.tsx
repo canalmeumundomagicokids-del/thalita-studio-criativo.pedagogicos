@@ -1,12 +1,7 @@
 import { useState } from 'react';
 import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import type { CartItem, DeliveryOption, PaymentMethod } from '../types.ts';
-import {
-  buildWhatsAppOrderUrl,
-  formatBRL,
-  getInstallmentValue,
-  getPixPrice,
-} from '../utils/pricing.ts';
+import { buildWhatsAppOrderUrl, formatBRL, getPixPrice } from '../utils/pricing.ts';
 import { ProductVisual } from './ProductIllustration.tsx';
 
 interface CartDrawerProps {
@@ -32,17 +27,16 @@ export function CartDrawer({
 
   if (!isOpen) return null;
 
-  const subtotalCard = items.reduce(
+  const subtotalBase = items.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
     0
   );
-  const subtotalPix = getPixPrice(subtotalCard);
-  const installment3x = getInstallmentValue(subtotalCard, 3);
-  const splitEligible = subtotalCard > 100;
-  const halfEntry = Math.round((subtotalCard / 2) * 100) / 100;
+  const subtotalPix = getPixPrice(subtotalBase);
+  const splitEligible = subtotalBase > 100;
+  const halfEntry = Math.round((subtotalBase / 2) * 100) / 100;
 
   const effectivePaymentMethod: PaymentMethod =
-    paymentMethod === 'split50' && !splitEligible ? 'card' : paymentMethod;
+    paymentMethod === 'split50' && !splitEligible ? 'pix' : paymentMethod;
 
   const whatsappUrl = buildWhatsAppOrderUrl({
     customerName: customerName.trim() || 'Cliente',
@@ -105,8 +99,13 @@ export function CartDrawer({
             </div>
           ) : (
             <>
-              <div className="p-3.5 rounded-xl bg-sky-50/80 border border-sky-100 text-xs text-slate-700 leading-relaxed">
-                Pix à vista: 5% OFF • Acima de R$ 100,00: opção de 50% de entrada + 50% na entrega (valor integral) • Envio para todo o Brasil via Correios ou retirada em São Mateus (SP)
+              <div className="p-3.5 rounded-xl bg-sky-50/90 border border-sky-200/80 text-xs text-slate-700 leading-relaxed space-y-1.5">
+                <p className="font-semibold text-slate-900">
+                  📦 Produto Físico Artesanal: Confecção em até 10 dias úteis + prazo dos Correios para todo o Brasil (ou retirada em São Mateus - SP).
+                </p>
+                <p>
+                  ⚡ Pix à vista (100%): 5% OFF • 🤝 Pix em 2x (50% entrada + 50% na entrega): valor integral acima de R$ 100,00 • 💳 Link de Pagamento (cartão com taxa da operadora).
+                </p>
               </div>
 
               <ul className="divide-y divide-slate-100">
@@ -210,13 +209,13 @@ export function CartDrawer({
                   </p>
                   <div className="space-y-2">
                     <label
-                      className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${
+                      className={`flex items-center justify-between gap-2 p-3 rounded-xl border cursor-pointer transition-colors ${
                         effectivePaymentMethod === 'pix'
-                          ? 'border-emerald-500 bg-emerald-50/60'
+                          ? 'border-emerald-500 bg-emerald-50/70'
                           : 'border-slate-200 hover:bg-slate-50'
                       }`}
                     >
-                      <span className="flex items-center gap-2.5 text-sm font-medium text-slate-800">
+                      <span className="flex items-center gap-2.5 text-sm font-semibold text-slate-800">
                         <input
                           type="radio"
                           name="paymentMethod"
@@ -224,44 +223,22 @@ export function CartDrawer({
                           onChange={() => setPaymentMethod('pix')}
                           className="accent-emerald-600"
                         />
-                        <span>Pix à vista (5% OFF)</span>
+                        <span>⚡ Pix à vista (100% — 5% OFF)</span>
                       </span>
-                      <span className="text-sm font-extrabold text-emerald-700 tabular-nums">
+                      <span className="text-sm font-extrabold text-emerald-700 tabular-nums shrink-0">
                         {formatBRL(subtotalPix)}
-                      </span>
-                    </label>
-
-                    <label
-                      className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${
-                        effectivePaymentMethod === 'card'
-                          ? 'border-sky-500 bg-sky-50/60'
-                          : 'border-slate-200 hover:bg-slate-50'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5 text-sm font-medium text-slate-800">
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          checked={effectivePaymentMethod === 'card'}
-                          onChange={() => setPaymentMethod('card')}
-                          className="accent-sky-600"
-                        />
-                        <span>Cartão (até 3x sem juros)</span>
-                      </span>
-                      <span className="text-sm font-bold text-slate-900 tabular-nums">
-                        3x de {formatBRL(installment3x)}
                       </span>
                     </label>
 
                     {splitEligible && (
                       <label
-                        className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${
+                        className={`flex items-center justify-between gap-2 p-3 rounded-xl border cursor-pointer transition-colors ${
                           effectivePaymentMethod === 'split50'
-                            ? 'border-amber-500 bg-amber-50/60'
+                            ? 'border-amber-500 bg-amber-50/70'
                             : 'border-slate-200 hover:bg-slate-50'
                         }`}
                       >
-                        <span className="flex items-center gap-2.5 text-sm font-medium text-slate-800">
+                        <span className="flex items-center gap-2.5 text-sm font-semibold text-slate-800">
                           <input
                             type="radio"
                             name="paymentMethod"
@@ -269,13 +246,35 @@ export function CartDrawer({
                             onChange={() => setPaymentMethod('split50')}
                             className="accent-amber-600"
                           />
-                          <span>50% entrada + 50% na entrega</span>
+                          <span>🤝 Pix em 2x (50% + 50% entrega)</span>
                         </span>
-                        <span className="text-xs font-bold text-amber-800 tabular-nums text-right">
+                        <span className="text-xs font-bold text-amber-900 tabular-nums text-right shrink-0">
                           {formatBRL(halfEntry)} + {formatBRL(halfEntry)}
                         </span>
                       </label>
                     )}
+
+                    <label
+                      className={`flex items-center justify-between gap-2 p-3 rounded-xl border cursor-pointer transition-colors ${
+                        effectivePaymentMethod === 'card_link'
+                          ? 'border-sky-500 bg-sky-50/70'
+                          : 'border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 text-sm font-semibold text-slate-800">
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          checked={effectivePaymentMethod === 'card_link'}
+                          onChange={() => setPaymentMethod('card_link')}
+                          className="accent-sky-600"
+                        />
+                        <span>💳 Link de Pagamento (cartão)</span>
+                      </span>
+                      <span className="text-xs font-bold text-slate-800 tabular-nums text-right shrink-0">
+                        {formatBRL(subtotalBase)} + taxa
+                      </span>
+                    </label>
                   </div>
                 </div>
 
@@ -324,12 +323,12 @@ export function CartDrawer({
         </div>
 
         {items.length > 0 && (
-          <div className="p-5 border-t border-slate-100 bg-slate-50/70 space-y-3">
+          <div className="p-5 border-t border-slate-100 bg-slate-50/80 space-y-3">
             <div className="space-y-1 text-sm">
               <div className="flex items-center justify-between text-slate-600">
-                <span>Subtotal no Cartão (até 3x sem juros)</span>
+                <span>Valor integral dos recursos</span>
                 <span className="font-bold text-slate-900 tabular-nums">
-                  {formatBRL(subtotalCard)}
+                  {formatBRL(subtotalBase)}
                 </span>
               </div>
               <div className="flex items-center justify-between text-emerald-700">

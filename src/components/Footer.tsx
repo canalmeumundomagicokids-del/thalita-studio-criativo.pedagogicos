@@ -1,4 +1,4 @@
-import { Lock, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Lock, MapPin, MessageCircle, Package } from 'lucide-react';
 import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '../utils/pricing.ts';
 
 interface FooterProps {
@@ -7,7 +7,7 @@ interface FooterProps {
 
 export function Footer({ onNavigateAdmin }: FooterProps) {
   return (
-    <footer className="bg-slate-50 border-t border-slate-200/80 text-slate-700">
+    <footer className="bg-slate-50 border-t border-slate-200/80 text-slate-700 pb-20 sm:pb-12">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
@@ -15,21 +15,27 @@ export function Footer({ onNavigateAdmin }: FooterProps) {
               Thalita Criativa • Recursos Pedagógicos
             </h2>
             <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
-              Fabricação artesanal plastificada com acabamento resistente, cantos arredondados e
-              velcro durável — recursos educativos pensados para crianças autistas (TEA), pais,
-              escolas, fonoaudiólogos e terapeutas.
+              Fabricação artesanal plastificada com acabamento resistente em Polaseal, cantos
+              arredondados e velcro durável — recursos educativos pensados para crianças autistas
+              (TEA), pais, escolas, fonoaudiólogos e terapeutas.
             </p>
           </div>
 
           <div className="space-y-3 text-sm">
-            <h3 className="font-bold text-slate-900">Atendimento e Envio</h3>
-            <p className="flex items-start gap-2 text-slate-600">
-              <ShieldCheck className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
-              <span>Atendimento personalizado para famílias, escolas e clínicas em todo o Brasil.</span>
+            <h3 className="font-bold text-slate-900">Prazo de Confecção e Pagamento</h3>
+            <p className="flex items-start gap-2 text-slate-600 leading-relaxed">
+              <Package className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+              <span>
+                📦 Produto Físico Artesanal: Confecção em até 10 dias úteis + prazo dos Correios
+                para todo o Brasil (ou retirada em São Mateus - SP).
+              </span>
             </p>
-            <p className="flex items-start gap-2 text-slate-600">
+            <p className="flex items-start gap-2 text-slate-600 leading-relaxed">
               <MapPin className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span>Envio via Correios para todo o Brasil ou retirada em São Mateus (SP).</span>
+              <span>
+                ⚡ Pix à vista (100%): 5% OFF • 🤝 Pix em 2x (50% entrada + 50% na entrega): valor
+                integral acima de R$ 100,00 • 💳 Link de Pagamento (cartão com taxa da operadora).
+              </span>
             </p>
           </div>
 
@@ -62,11 +68,10 @@ export function Footer({ onNavigateAdmin }: FooterProps) {
 
         <div className="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
           <p>
-            © {new Date().getFullYear()} Thalita Criativa • Recursos Pedagógicos. Todos os direitos reservados.
+            © {new Date().getFullYear()} Thalita Criativa • Recursos Pedagógicos. Todos os direitos
+            reservados.
           </p>
-          <p>
-            Pix à vista 5% OFF · Até 3x sem juros no cartão
-          </p>
+          <p>⚡ Pix à vista 5% OFF · 🤝 Pix 2x acima de R$ 100 · 💳 Link de Pagamento</p>
         </div>
       </div>
     </footer>

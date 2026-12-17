@@ -351,6 +351,75 @@ function CustomPedagogicalSvg({ illustrationKey }: { illustrationKey: Illustrati
           ))}
         </svg>
       );
+
+    case 'opostos_ilustrado':
+      return (
+        <svg viewBox="0 0 400 300" className="w-full h-full" aria-hidden="true">
+          <rect width="400" height="300" fill="#FDF4FF" />
+          <rect x="28" y="24" width="344" height="252" rx="18" fill="#FFFFFF" stroke="#E9D5FF" strokeWidth="3" />
+          <rect x="48" y="40" width="304" height="34" rx="10" fill="#9333EA" />
+          <text x="200" y="62" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="800">
+            LIVRO DOS OPOSTOS ILUSTRADO
+          </text>
+          <g transform="translate(48, 92)">
+            <rect width="142" height="162" rx="14" fill="#FEF9C3" stroke="#FACC15" strokeWidth="2.5" />
+            <circle cx="71" cy="58" r="28" fill="#FDE047" stroke="#EAB308" strokeWidth="2" />
+            <circle cx="61" cy="52" r="3.5" fill="#1E293B" />
+            <circle cx="81" cy="52" r="3.5" fill="#1E293B" />
+            <path d="M58 66 Q71 78 84 66" stroke="#1E293B" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <circle cx="71" cy="14" r="4" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="71" y="128" textAnchor="middle" fill="#854D0E" fontSize="15" fontWeight="800">ALEGRE</text>
+            <text x="71" y="146" textAnchor="middle" fill="#A16207" fontSize="11" fontWeight="600">DIA / SOL</text>
+          </g>
+          <g transform="translate(210, 92)">
+            <rect width="142" height="162" rx="14" fill="#E0F2FE" stroke="#38BDF8" strokeWidth="2.5" />
+            <circle cx="71" cy="58" r="28" fill="#BAE6FD" stroke="#0284C7" strokeWidth="2" />
+            <circle cx="61" cy="52" r="3.5" fill="#1E293B" />
+            <circle cx="81" cy="52" r="3.5" fill="#1E293B" />
+            <path d="M58 72 Q71 62 84 72" stroke="#1E293B" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <circle cx="71" cy="14" r="4" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="71" y="128" textAnchor="middle" fill="#075985" fontSize="15" fontWeight="800">TRISTE</text>
+            <text x="71" y="146" textAnchor="middle" fill="#0369A1" fontSize="11" fontWeight="600">NOITE / CHUVA</text>
+          </g>
+        </svg>
+      );
+
+    case 'fichario_pecs':
+      return (
+        <svg viewBox="0 0 400 300" className="w-full h-full" aria-hidden="true">
+          <rect width="400" height="300" fill="#EFF8FF" />
+          <rect x="34" y="24" width="332" height="252" rx="18" fill="#FFFFFF" stroke="#7DD3FC" strokeWidth="3" />
+          <rect x="34" y="24" width="28" height="252" rx="10" fill="#0284C7" />
+          {[56, 108, 160, 212].map((y) => (
+            <circle key={y} cx="48" cy={y} r="7" fill="#E0F2FE" stroke="#0369A1" strokeWidth="2" />
+          ))}
+          <text x="210" y="54" textAnchor="middle" fill="#0369A1" fontSize="14" fontWeight="800">
+            FICHÁRIO PECS A5 · COMUNICAÇÃO
+          </text>
+          {[
+            { x: 80, y: 72, bg: '#FEF3C7', border: '#F59E0B', title: 'EU QUERO' },
+            { x: 170, y: 72, bg: '#DCFCE7', border: '#10B981', title: 'ÁGUA' },
+            { x: 260, y: 72, bg: '#FFE4E6', border: '#F43F5E', title: 'BRINCAR' },
+            { x: 80, y: 146, bg: '#E0E7FF', border: '#6366F1', title: 'AJUDA' },
+            { x: 170, y: 146, bg: '#FCE7F3', border: '#EC4899', title: 'BANHEIRO' },
+            { x: 260, y: 146, bg: '#E0F2FE', border: '#0EA5E9', title: 'MAIS' },
+          ].map((tile) => (
+            <g key={tile.title} transform={`translate(${tile.x}, ${tile.y})`}>
+              <rect width="78" height="62" rx="10" fill={tile.bg} stroke={tile.border} strokeWidth="2" />
+              <circle cx="39" cy="11" r="3.5" fill="#FFFFFF" stroke="#CBD5E1" />
+              <rect x="22" y="20" width="34" height="18" rx="5" fill={tile.border} opacity="0.25" />
+              <text x="39" y="52" textAnchor="middle" fill="#1E293B" fontSize="9.5" fontWeight="800">
+                {tile.title}
+              </text>
+            </g>
+          ))}
+          <rect x="80" y="224" width="258" height="36" rx="10" fill="#F1F5F9" stroke="#94A3B8" strokeWidth="2" />
+          <rect x="92" y="231" width="70" height="22" rx="6" fill="#FEF3C7" stroke="#F59E0B" />
+          <rect x="170" y="231" width="70" height="22" rx="6" fill="#DCFCE7" stroke="#10B981" />
+          <text x="127" y="245" textAnchor="middle" fill="#1E293B" fontSize="9" fontWeight="800">EU QUERO</text>
+          <text x="205" y="245" textAnchor="middle" fill="#1E293B" fontSize="9" fontWeight="800">ÁGUA</text>
+        </svg>
+      );
   }
 }
 

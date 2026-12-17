@@ -1,4 +1,4 @@
-import { Brain, MessageCircle, Puzzle, Search, ShoppingBag, X } from 'lucide-react';
+import { Brain, MessageCircle, Puzzle, Search, ShoppingBag, Star, X } from 'lucide-react';
 import { WHATSAPP_NUMBER } from '../utils/pricing.ts';
 
 interface HeaderProps {
@@ -19,8 +19,8 @@ export function Header({
   onNavigateHome,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_12px_rgba(15,23,42,0.04)]">
-      <div className="h-1 w-full bg-gradient-to-r from-sky-400 via-emerald-400 via-50% to-amber-300" />
+    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_2px_16px_rgba(15,23,42,0.05)]">
+      <div className="h-1.5 w-full bg-gradient-to-r from-sky-400 via-emerald-400 via-50% via-amber-300 to-violet-400" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between gap-3 h-14 sm:h-16">
           <button
@@ -29,11 +29,12 @@ export function Header({
             className="flex items-center gap-2.5 text-left min-w-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-lg"
           >
             <span
-              className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-100 via-emerald-50 to-amber-100 border border-sky-200/80 shrink-0 relative"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-sky-100 via-amber-50 to-violet-100 border border-sky-200/80 shrink-0 relative"
               aria-hidden="true"
             >
-              <Puzzle className="w-4 h-4 sm:w-5 sm:h-5 text-sky-600 -translate-x-1" />
-              <Brain className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C84335] translate-x-1.5 translate-y-1 absolute" />
+              <Puzzle className="w-5 h-5 text-sky-600 -translate-x-1" />
+              <Brain className="w-4 h-4 text-[#C84335] translate-x-1.5 translate-y-1.5 absolute" />
+              <Star className="w-2.5 h-2.5 text-amber-500 fill-amber-400 -translate-y-2.5 translate-x-2 absolute" />
             </span>
             <span className="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight text-slate-900 truncate whitespace-nowrap">
               Thalita Criativa • Recursos Pedagógicos
