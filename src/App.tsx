@@ -250,7 +250,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBF8F3] text-[#3E2F26]">
+    <div className="min-h-screen flex flex-col bg-[#FFF9F5] text-[#3E2F26]">
       <Header
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -288,14 +288,14 @@ export default function App() {
             aria-label="Catálogo de recursos pedagógicos"
             className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12"
           >
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6 sm:mb-8 pb-3 border-b border-[#EADFD3]">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6 sm:mb-8 pb-3 border-b border-[#FFB36B]/20">
               <div>
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#3E2F26]">
+                <h2 className="font-['Fredoka'] text-2xl sm:text-3xl font-bold text-[#3E2F26]">
                   {selectedCategory === 'TODOS' || selectedCategory === 'Todos os Produtos'
                     ? 'Todos os Recursos Pedagógicos'
                     : selectedCategory}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#7A685D] mt-0.5 tabular-nums">
+                <p className="font-['Nunito'] text-xs sm:text-sm text-[#7A685D] mt-0.5 tabular-nums">
                   Exibindo {filteredProducts.length}{' '}
                   {filteredProducts.length === 1 ? 'recurso' : 'recursos'}
                   {searchQuery.trim() ? ` para "${searchQuery.trim()}"` : ''}
@@ -309,7 +309,7 @@ export default function App() {
                     setSelectedCategory('TODOS');
                     setSearchQuery('');
                   }}
-                  className="self-start sm:self-auto text-xs sm:text-sm font-bold text-[#C57B57] hover:underline cursor-pointer"
+                  className="self-start sm:self-auto text-xs sm:text-sm font-['Fredoka'] font-bold text-[#FF85B3] hover:underline cursor-pointer"
                 >
                   Mostrar todos os recursos
                 </button>
@@ -317,14 +317,14 @@ export default function App() {
             </div>
 
             {filteredProducts.length === 0 ? (
-              <div className="py-16 px-4 text-center rounded-2xl bg-[#FFFFFF] border border-[#EADFD3] shadow-xs">
-                <div className="w-12 h-12 mx-auto rounded-full bg-[#FBF8F3] border border-[#EADFD3] flex items-center justify-center text-[#C57B57] mb-3">
+              <div className="py-16 px-4 text-center rounded-3xl bg-[#FFFFFF] border-2 border-[#FFB36B]/20 shadow-xs">
+                <div className="w-12 h-12 mx-auto rounded-full bg-[#FFF0F6] border border-[#FF85B3]/30 flex items-center justify-center text-[#FF85B3] mb-3">
                   <BookOpen className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-bold text-[#3E2F26]">
+                <h3 className="font-['Fredoka'] text-base font-bold text-[#3E2F26]">
                   Nenhum recurso encontrado
                 </h3>
-                <p className="mt-1 text-xs sm:text-sm text-[#7A685D] max-w-md mx-auto">
+                <p className="mt-1 text-xs sm:text-sm text-[#7A685D] max-w-md mx-auto font-['Nunito']">
                   Não encontramos materiais com os filtros selecionados. Tente outro termo ou veja todas as categorias pedagógicas.
                 </p>
                 <button
@@ -333,7 +333,7 @@ export default function App() {
                     setSelectedCategory('TODOS');
                     setSearchQuery('');
                   }}
-                  className="mt-4 inline-flex items-center justify-center min-h-[44px] px-6 py-2 rounded-full bg-[#C57B57] text-white text-xs sm:text-sm font-extrabold hover:bg-[#AC623F] cursor-pointer"
+                  className="mt-4 inline-flex items-center justify-center min-h-[44px] px-6 py-2 rounded-full bg-[#FF85B3] hover:bg-[#F06A9E] text-white text-xs sm:text-sm font-['Fredoka'] font-bold cursor-pointer transition-all shadow-xs"
                 >
                   Ver todos os recursos
                 </button>

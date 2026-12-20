@@ -1,18 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Playfair Display", "Cormorant Garamond", Georgia, serif;
-  --font-display: "Plus Jakarta Sans", "Nunito", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Nunito", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-fredoka: "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Caveat", "Pacifico", cursive;
+  --font-display: "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito", "Fredoka", ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-bg: #FBF8F3;
-  --color-brand-card: #FFFFFF;
-  --color-brand-border: #EADFD3;
-  --color-brand-terracotta: #C57B57;
-  --color-brand-terracotta-dark: #AC623F;
-  --color-brand-gold: #B88E4A;
-  --color-brand-coffee: #3E2F26;
-  --color-brand-muted: #7A685D;
+  --color-candy-bg: #FFF9F5;
+  --color-candy-card: #FFFFFF;
+  --color-candy-pink: #FF85B3;
+  --color-candy-pink-dark: #F06A9E;
+  --color-candy-peach: #FFB36B;
+  --color-candy-yellow: #FFE066;
+  --color-candy-mint: #8CE9D4;
+  --color-candy-mint-dark: #5ACBB2;
+  --color-candy-blue: #80D4FF;
+  --color-candy-lavender: #C299FF;
+  --color-candy-coffee: #3E2F26;
+  --color-candy-muted: #7A685D;
+  --color-whatsapp: #25D366;
+  --color-whatsapp-hover: #1EBE5D;
 }
 
 @layer base {
@@ -20,7 +27,7 @@
   body {
     overflow-x: hidden;
     font-family: var(--font-sans);
-    background-color: #FBF8F3;
+    background-color: #FFF9F5;
     color: #3E2F26;
     scroll-behavior: smooth;
   }
@@ -29,7 +36,7 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-display);
+    font-family: var(--font-fredoka);
     color: #3E2F26;
   }
 }
