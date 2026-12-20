@@ -10,8 +10,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { SKILL_CATEGORIES } from '../types.ts';
-import type { Product, SkillCategory } from '../types.ts';
+import { OFFICIAL_CATEGORIES } from '../types.ts';
+import type { Product, StoreCategory } from '../types.ts';
 import { formatBRL } from '../utils/pricing.ts';
 import { ProductVisual } from './ProductIllustration.tsx';
 import { BatchPhotoImporter } from './BatchPhotoImporter.tsx';
@@ -30,7 +30,7 @@ async function compressImageFile(file: File): Promise<string> {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxWidth = 800;
+        const maxWidth = 600;
         const scale = img.width > maxWidth ? maxWidth / img.width : 1;
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
@@ -40,8 +40,10 @@ async function compressImageFile(file: File): Promise<string> {
           reject(new Error('Falha ao processar imagem'));
           return;
         }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.82));
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
       };
       img.onerror = () => reject(new Error('Arquivo de imagem inválido'));
       img.src = String(reader.result);
@@ -70,7 +72,7 @@ export function AdminPanel({
   const [showForm, setShowForm] = useState(false);
 
   const [name, setName] = useState('');
-  const [category, setCategory] = useState<SkillCategory>('Rotinas para Autistas');
+  const [category, setCategory] = useState<StoreCategory>('Autismo / TEA');
   const [priceInput, setPriceInput] = useState('');
   const [description, setDescription] = useState('');
   const [pedagogicalObjective, setPedagogicalObjective] = useState('');
@@ -99,7 +101,7 @@ export function AdminPanel({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setAuthError(data.error || 'Senha incorreta.');
+        setAuthError(data.error || 'Senha incorreta (padrão: thalita123).');
         return;
       }
       window.sessionStorage.setItem(SESSION_KEY, passwordInput);
@@ -135,7 +137,7 @@ export function AdminPanel({
   const openEditForm = (product: Product) => {
     setEditingId(product.id);
     setName(product.name);
-    setCategory(product.category);
+    setCategory(product.category as StoreCategory);
     setPriceInput(product.price.toFixed(2).replace('.', ','));
     setDescription(product.description);
     setPedagogicalObjective(product.pedagogicalObjective);
@@ -233,23 +235,23 @@ export function AdminPanel({
 
   if (!isAuthenticated) {
     return (
-      <main className="min-h-[75vh] bg-sky-50/40 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
+      <main className="min-h-[75vh] bg-[#FBF8F3] flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md bg-[#FFFFFF] rounded-2xl border border-[#EADFD3] p-6 sm:p-8 shadow-[0_4px_16px_rgba(62,47,38,0.06)]">
+          <div className="w-12 h-12 rounded-full bg-[#C57B57]/10 text-[#C57B57] flex items-center justify-center mb-4">
             <Lock className="w-6 h-6" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-            Painel Administrativo
+          <h1 className="font-serif text-2xl font-bold text-[#3E2F26]">
+            Painel do Ateliê
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Digite a senha para adicionar, editar preços, trocar fotos ou excluir recursos pedagógicos.
+          <p className="mt-1 text-xs sm:text-sm text-[#7A685D]">
+            Digite a senha para gerenciar produtos, preços e fotos (Padrão: <code className="bg-[#FBF8F3] px-1.5 py-0.5 rounded border border-[#EADFD3]">thalita123</code>).
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
               <label
                 htmlFor="admin-password"
-                className="block text-sm font-semibold text-slate-700 mb-1.5"
+                className="block text-xs font-bold text-[#3E2F26] mb-1.5"
               >
                 Senha de acesso
               </label>
@@ -258,20 +260,20 @@ export function AdminPanel({
                 type="password"
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
-                placeholder="Digite a senha do painel"
+                placeholder="Digite thalita123"
                 required
-                className="w-full h-12 px-4 rounded-xl border border-slate-200 text-base text-slate-900 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
+                className="w-full h-11 px-3.5 rounded-xl border border-[#EADFD3] text-sm text-[#3E2F26] focus:outline-none focus:border-[#C57B57] focus:ring-2 focus:ring-[#C57B57]/15"
               />
             </div>
 
             {authError && (
-              <p className="text-sm font-medium text-rose-600">{authError}</p>
+              <p className="text-xs font-semibold text-rose-600">{authError}</p>
             )}
 
             <button
               type="submit"
               disabled={isLoggingIn}
-              className="w-full min-h-[48px] rounded-xl bg-[#C84335] text-white text-sm font-bold hover:bg-[#B4382B] transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[46px] rounded-xl bg-[#C57B57] text-white text-xs sm:text-sm font-extrabold hover:bg-[#AC623F] transition-colors cursor-pointer disabled:opacity-60 shadow-xs"
             >
               {isLoggingIn ? 'Verificando...' : 'Entrar no Painel'}
             </button>
@@ -279,7 +281,7 @@ export function AdminPanel({
             <button
               type="button"
               onClick={onBackToStore}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer flex items-center justify-center gap-2"
+              className="w-full min-h-[42px] rounded-xl border border-[#EADFD3] text-[#7A685D] text-xs font-bold hover:bg-[#FBF8F3] cursor-pointer flex items-center justify-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Voltar para a Loja</span>
@@ -291,22 +293,22 @@ export function AdminPanel({
   }
 
   return (
-    <main className="min-h-[75vh] bg-slate-50/60 py-6 sm:py-10">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200">
+    <main className="min-h-[75vh] bg-[#FBF8F3] py-6 sm:py-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-[#FFFFFF] p-5 rounded-2xl border border-[#EADFD3] shadow-xs">
           <div>
             <button
               type="button"
               onClick={onBackToStore}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:underline cursor-pointer mb-1.5"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C57B57] hover:underline cursor-pointer mb-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Voltar para o Catálogo</span>
             </button>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-              Gerenciar Recursos Pedagógicos
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#3E2F26]">
+              Painel de Gestão Pedagógica
             </h1>
-            <p className="text-sm text-slate-600">
+            <p className="text-xs sm:text-sm text-[#7A685D]">
               {products.length} {products.length === 1 ? 'recurso cadastrado' : 'recursos cadastrados'} na vitrine
             </p>
           </div>
@@ -315,7 +317,7 @@ export function AdminPanel({
             <button
               type="button"
               onClick={openCreateForm}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#C84335] text-white text-sm font-bold hover:bg-[#B4382B] cursor-pointer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#C57B57] text-white text-xs sm:text-sm font-extrabold hover:bg-[#AC623F] cursor-pointer shadow-xs"
             >
               <Plus className="w-4 h-4" />
               <span>Novo Recurso</span>
@@ -324,7 +326,7 @@ export function AdminPanel({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-xl border border-[#EADFD3] bg-white text-[#7A685D] text-xs font-bold hover:bg-[#FBF8F3] cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span>Sair</span>
@@ -333,7 +335,7 @@ export function AdminPanel({
         </div>
 
         {toastMessage && (
-          <div className="flex items-center gap-2 p-3.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold shadow-sm">
+          <div className="flex items-center gap-2 p-3.5 rounded-xl bg-[#C57B57] text-white text-xs sm:text-sm font-bold shadow-xs">
             <Check className="w-4 h-4 shrink-0" />
             <span>{toastMessage}</span>
           </div>
@@ -350,47 +352,47 @@ export function AdminPanel({
         />
 
         {showForm && (
-          <section className="bg-white rounded-2xl border border-sky-200 p-5 sm:p-6 shadow-sm">
-            <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
-              <h2 className="text-lg font-extrabold text-slate-900">
+          <section className="bg-[#FFFFFF] rounded-2xl border border-[#C57B57]/40 p-5 sm:p-6 shadow-sm">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EADFD3]">
+              <h2 className="font-serif text-xl font-bold text-[#3E2F26]">
                 {editingId ? 'Editar Recurso Pedagógico' : 'Adicionar Novo Recurso'}
               </h2>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
                 aria-label="Fechar formulário"
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#7A685D] hover:bg-[#FBF8F3] cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleSubmitProduct} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                  <label className="block text-xs font-bold text-[#3E2F26] mb-1">
                     Nome do recurso pedagógico *
                   </label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Ex: Painel Sensorial das Vogais em Velcro"
+                    placeholder="Ex: Livro de Pareamento e Emoções"
                     required
-                    className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-sky-500"
+                    className="w-full h-10 px-3.5 rounded-xl border border-[#EADFD3] text-sm text-[#3E2F26] focus:outline-none focus:border-[#C57B57]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-slate-800 mb-1.5">
-                    Categoria de Habilidade *
+                  <label className="block text-xs font-bold text-[#3E2F26] mb-1">
+                    Seletor Único de Categoria *
                   </label>
                   <select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value as SkillCategory)}
-                    className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-sky-500"
+                    onChange={(e) => setCategory(e.target.value as StoreCategory)}
+                    className="w-full h-10 px-3.5 rounded-xl border border-[#EADFD3] bg-white text-sm text-[#3E2F26] focus:outline-none focus:border-[#C57B57]"
                   >
-                    {SKILL_CATEGORIES.map((cat) => (
+                    {OFFICIAL_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}
                       </option>
@@ -399,36 +401,36 @@ export function AdminPanel({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-slate-800 mb-1.5">
-                    Preço no Cartão (R$) *
+                  <label className="block text-xs font-bold text-[#3E2F26] mb-1">
+                    Preço Integral (R$) *
                   </label>
                   <input
                     type="text"
                     inputMode="decimal"
                     value={priceInput}
                     onChange={(e) => setPriceInput(e.target.value)}
-                    placeholder="Ex: 49,90"
+                    placeholder="Ex: 60,00"
                     required
-                    className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm text-slate-900 tabular-nums focus:outline-none focus:border-sky-500"
+                    className="w-full h-10 px-3.5 rounded-xl border border-[#EADFD3] text-sm text-[#3E2F26] tabular-nums focus:outline-none focus:border-[#C57B57]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                  <label className="block text-xs font-bold text-[#3E2F26] mb-1">
                     Descrição Pedagógica *
                   </label>
                   <textarea
                     rows={3}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Explique rapidamente como o recurso ajuda a criança..."
+                    placeholder="Explique como o recurso auxilia no desenvolvimento da criança..."
                     required
-                    className="w-full p-3.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-sky-500"
+                    className="w-full p-3 rounded-xl border border-[#EADFD3] text-sm text-[#3E2F26] focus:outline-none focus:border-[#C57B57]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                  <label className="block text-xs font-bold text-[#3E2F26] mb-1">
                     Objetivo Pedagógico Detalhado (opcional)
                   </label>
                   <textarea
@@ -436,18 +438,18 @@ export function AdminPanel({
                     value={pedagogicalObjective}
                     onChange={(e) => setPedagogicalObjective(e.target.value)}
                     placeholder="Exibido ao clicar em Ver Detalhes..."
-                    className="w-full p-3.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-sky-500"
+                    className="w-full p-3 rounded-xl border border-[#EADFD3] text-sm text-[#3E2F26] focus:outline-none focus:border-[#C57B57]"
                   />
                 </div>
 
                 <div className="sm:col-span-2 space-y-2">
-                  <label className="block text-sm font-bold text-slate-800">
-                    Foto do Produto (Celular ou Link)
+                  <label className="block text-xs font-bold text-[#3E2F26]">
+                    Foto do Produto (Compressão leve 600px JPEG)
                   </label>
                   <div className="flex flex-col sm:flex-row gap-2.5">
-                    <label className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-sm font-semibold hover:bg-sky-100 cursor-pointer shrink-0">
-                      <Camera className="w-4 h-4" />
-                      <span>Escolher foto do celular</span>
+                    <label className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#FBF8F3] border border-[#EADFD3] text-[#3E2F26] text-xs font-bold hover:bg-white hover:border-[#C57B57] cursor-pointer shrink-0">
+                      <Camera className="w-4 h-4 text-[#C57B57]" />
+                      <span>Escolher foto (celular/PC)</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -462,37 +464,37 @@ export function AdminPanel({
                       onChange={(e) => setImageUrl(e.target.value)}
                       placeholder={
                         imageUrl.startsWith('data:')
-                          ? 'Foto carregada do dispositivo ✓'
-                          : 'Ou cole o link da foto (opcional)'
+                          ? 'Foto otimizada em 600px JPEG carregada ✓'
+                          : 'Ou cole a URL da imagem'
                       }
-                      className="flex-1 h-11 px-3.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-sky-500"
+                      className="flex-1 h-10 px-3.5 rounded-xl border border-[#EADFD3] text-xs text-[#3E2F26] focus:outline-none focus:border-[#C57B57]"
                     />
                   </div>
                   {imageUrl && (
                     <div className="flex items-center gap-3 pt-1">
                       <img
                         src={imageUrl}
-                        alt="Pré-visualização"
-                        className="w-20 h-16 object-cover rounded-lg border border-slate-200"
+                        alt="Prévia"
+                        className="w-20 h-16 object-cover rounded-lg border border-[#EADFD3]"
                       />
                       <button
                         type="button"
                         onClick={() => setImageUrl('')}
                         className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
                       >
-                        Remover foto personalizada
+                        Remover foto
                       </button>
                     </div>
                   )}
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="inline-flex items-center gap-2.5 text-sm font-medium text-slate-800 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-[#3E2F26] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={allowPersonalization}
                       onChange={(e) => setAllowPersonalization(e.target.checked)}
-                      className="w-4 h-4 accent-sky-600 rounded"
+                      className="w-4 h-4 accent-[#C57B57] rounded"
                     />
                     <span>Permitir personalização com o nome da criança</span>
                   </label>
@@ -500,25 +502,25 @@ export function AdminPanel({
               </div>
 
               {formError && (
-                <p className="text-sm font-medium text-rose-600">{formError}</p>
+                <p className="text-xs font-semibold text-rose-600">{formError}</p>
               )}
 
               <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
                 <button
                   type="submit"
                   disabled={saving}
-                  className="min-h-[46px] px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 cursor-pointer disabled:opacity-60"
+                  className="min-h-[44px] px-6 py-2 rounded-xl bg-[#C57B57] text-white text-xs sm:text-sm font-extrabold hover:bg-[#AC623F] cursor-pointer disabled:opacity-60 shadow-xs"
                 >
                   {saving
                     ? 'Salvando...'
                     : editingId
                     ? 'Salvar Alterações'
-                    : 'Publicar Recurso na Vitrine'}
+                    : 'Publicar Recurso'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="min-h-[46px] px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                  className="min-h-[44px] px-5 py-2 rounded-xl border border-[#EADFD3] text-[#7A685D] text-xs font-bold hover:bg-[#FBF8F3] cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -531,9 +533,9 @@ export function AdminPanel({
           {products.map((product) => (
             <div
               key={product.id}
-              className="bg-white rounded-2xl border border-slate-200 p-4 flex gap-3.5 items-start"
+              className="bg-[#FFFFFF] rounded-2xl border border-[#EADFD3] p-4 flex gap-3.5 items-start shadow-2xs"
             >
-              <div className="w-24 h-20 rounded-xl overflow-hidden shrink-0 border border-slate-100">
+              <div className="w-24 h-20 rounded-xl overflow-hidden shrink-0 border border-[#EADFD3] bg-[#FBF8F3]">
                 <ProductVisual
                   name={product.name}
                   category={product.category}
@@ -543,13 +545,13 @@ export function AdminPanel({
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold text-sky-700">
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#B88E4A]">
                   {product.category}
                 </p>
-                <h3 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">
+                <h3 className="text-xs sm:text-sm font-bold text-[#3E2F26] leading-snug line-clamp-2">
                   {product.name}
                 </h3>
-                <p className="mt-1 text-sm font-extrabold text-emerald-700 tabular-nums">
+                <p className="mt-1 text-xs sm:text-sm font-black text-[#C57B57] tabular-nums">
                   {formatBRL(product.price)}
                 </p>
 
@@ -557,7 +559,7 @@ export function AdminPanel({
                   <button
                     type="button"
                     onClick={() => openEditForm(product)}
-                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg bg-sky-50 text-sky-800 text-xs font-bold hover:bg-sky-100 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-lg bg-[#FBF8F3] border border-[#EADFD3] text-[#3E2F26] text-xs font-bold hover:border-[#C57B57] hover:text-[#C57B57] cursor-pointer transition-colors"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>Editar / Foto</span>
@@ -568,14 +570,14 @@ export function AdminPanel({
                       <button
                         type="button"
                         onClick={() => handleDelete(product.id)}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 cursor-pointer"
+                        className="min-h-[34px] px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 cursor-pointer"
                       >
-                        Confirmar exclusão
+                        Confirmar
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer"
+                        className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#EADFD3] text-xs font-bold text-[#7A685D] cursor-pointer"
                       >
                         Cancelar
                       </button>
@@ -584,7 +586,7 @@ export function AdminPanel({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(product.id)}
-                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Excluir</span>

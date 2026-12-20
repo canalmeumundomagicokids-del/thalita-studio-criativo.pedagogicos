@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Sparkles } from 'lucide-react';
 import { INITIAL_PRODUCTS } from './data/initialProducts.ts';
-import { SKILL_CATEGORIES } from './types.ts';
+import { CATEGORY_FILTERS } from './types.ts';
 import type { CartItem, FilterOption, Product } from './types.ts';
 import { Header } from './components/Header.tsx';
 import { HeroBanner } from './components/HeroBanner.tsx';
 import { CategoryFilterBar } from './components/CategoryFilterBar.tsx';
+import { BenefitsBar } from './components/BenefitsBar.tsx';
 import { ProductCard } from './components/ProductCard.tsx';
 import { ProductDetailModal } from './components/ProductDetailModal.tsx';
 import { CartDrawer } from './components/CartDrawer.tsx';
@@ -18,7 +19,7 @@ import {
 import { TrustAndStorySections } from './components/TrustAndStorySections.tsx';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton.tsx';
 
-const CART_STORAGE_KEY = 'thalita_criativa_cart_v1';
+const CART_STORAGE_KEY = 'thalita_criativa_cart_v2';
 
 function normalizeText(value: string): string {
   return value
@@ -27,10 +28,91 @@ function normalizeText(value: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+function matchesCategoryFilter(product: Product, filter: FilterOption): boolean {
+  if (filter === 'TODOS' || filter === 'Todos os Produtos') return true;
+
+  const normCat = normalizeText(product.category);
+
+  if (filter === 'ALFABETIZAÇÃO') {
+    return (
+      normCat.includes('alfabetiz') ||
+      normalizeText(product.name).includes('alfabetiz') ||
+      normalizeText(product.name).includes('letras')
+    );
+  }
+  if (filter === 'AUTISMO / TEA') {
+    return (
+      normCat.includes('tea') ||
+      normCat.includes('autis') ||
+      normalizeText(product.name).includes('tea') ||
+      normalizeText(product.name).includes('autismo') ||
+      normalizeText(product.name).includes('pecs') ||
+      normalizeText(product.name).includes('musical') ||
+      normalizeText(product.name).includes('opostos')
+    );
+  }
+  if (filter === 'ROTINA VISUAL') {
+    return (
+      normCat.includes('rotina') ||
+      normalizeText(product.name).includes('rotina') ||
+      normalizeText(product.name).includes('quadro')
+    );
+  }
+  if (filter === 'COORDENAÇÃO MOTORA') {
+    return (
+      normCat.includes('motora') ||
+      normalizeText(product.name).includes('motora') ||
+      normalizeText(product.name).includes('grafomotor') ||
+      normalizeText(product.name).includes('areia')
+    );
+  }
+  if (filter === 'PAREAMENTO') {
+    return (
+      normCat.includes('pareamento') ||
+      normalizeText(product.name).includes('pareamento') ||
+      normalizeText(product.name).includes('associacao')
+    );
+  }
+  if (filter === 'CORES E FORMAS') {
+    return (
+      normCat.includes('cores') ||
+      normCat.includes('formas') ||
+      normalizeText(product.name).includes('cores') ||
+      normalizeText(product.name).includes('formas') ||
+      normalizeText(product.name).includes('quebra-cabeca') ||
+      normalizeText(product.name).includes('numeros')
+    );
+  }
+  if (filter === 'VIDA DIÁRIA (AVDs)') {
+    return (
+      normCat.includes('vida diaria') ||
+      normCat.includes('avd') ||
+      normalizeText(product.name).includes('vida diaria') ||
+      normalizeText(product.name).includes('avds') ||
+      normalizeText(product.name).includes('ambientes')
+    );
+  }
+  if (filter === 'INGLÊS LÚDICO') {
+    return (
+      normCat.includes('ingles') ||
+      normalizeText(product.name).includes('ingles')
+    );
+  }
+  if (filter === 'MATERIAIS EM PDF') {
+    return (
+      normCat.includes('pdf') ||
+      normalizeText(product.name).includes('pdf') ||
+      normalizeText(product.finishDetails).includes('pdf')
+    );
+  }
+
+  return normCat === normalizeText(filter);
+}
+
 export default function App() {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [selectedCategory, setSelectedCategory] = useState<FilterOption>('Todos os Produtos');
+  const [selectedCategory, setSelectedCategory] = useState<FilterOption>('TODOS');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -43,7 +125,7 @@ export default function App() {
         if (Array.isArray(parsed)) return parsed;
       }
     } catch {
-      // ignore invalid storage
+      // ignore storage error
     }
     return [];
   });
@@ -66,7 +148,7 @@ export default function App() {
         }
       })
       .catch(() => {
-        // Initial catalog already populated immediately
+        // Fallback uses initial products already rendered
       });
     return () => {
       active = false;
@@ -93,11 +175,15 @@ export default function App() {
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const cat of SKILL_CATEGORIES) {
+    for (const cat of CATEGORY_FILTERS) {
       counts[cat] = 0;
     }
     for (const prod of products) {
-      counts[prod.category] = (counts[prod.category] || 0) + 1;
+      for (const cat of CATEGORY_FILTERS) {
+        if (matchesCategoryFilter(prod, cat)) {
+          counts[cat] = (counts[cat] || 0) + 1;
+        }
+      }
     }
     return counts;
   }, [products]);
@@ -105,8 +191,7 @@ export default function App() {
   const filteredProducts = useMemo(() => {
     const q = normalizeText(searchQuery.trim());
     return products.filter((product) => {
-      const matchesCategory =
-        selectedCategory === 'Todos os Produtos' || product.category === selectedCategory;
+      const matchesCategory = matchesCategoryFilter(product, selectedCategory);
       if (!matchesCategory) return false;
       if (!q) return true;
       return (
@@ -165,7 +250,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-800">
+    <div className="min-h-screen flex flex-col bg-[#FBF8F3] text-[#3E2F26]">
       <Header
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -183,8 +268,7 @@ export default function App() {
         />
       ) : (
         <main className="flex-1">
-          <HeroBanner onExploreCatalog={handleExploreCatalog} />
-
+          {/* Carrossel de Categorias Circulares logo abaixo do cabeçalho */}
           <CategoryFilterBar
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
@@ -192,63 +276,70 @@ export default function App() {
             categoryCounts={categoryCounts}
           />
 
+          {/* Faixa de Benefícios com ícones finos */}
+          <BenefitsBar />
+
+          {/* Banner Principal com Apresentação da Marca */}
+          <HeroBanner onExploreCatalog={handleExploreCatalog} />
+
+          {/* Grade de Produtos */}
           <section
             ref={catalogRef}
-            aria-label="Vitrine de recursos pedagógicos"
-            className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10"
+            aria-label="Catálogo de recursos pedagógicos"
+            className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12"
           >
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6 sm:mb-8 pb-3 border-b border-[#EADFD3]">
               <div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                  {selectedCategory === 'Todos os Produtos'
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#3E2F26]">
+                  {selectedCategory === 'TODOS' || selectedCategory === 'Todos os Produtos'
                     ? 'Todos os Recursos Pedagógicos'
                     : selectedCategory}
                 </h2>
-                <p className="text-sm text-slate-500 mt-0.5 tabular-nums">
+                <p className="text-xs sm:text-sm text-[#7A685D] mt-0.5 tabular-nums">
                   Exibindo {filteredProducts.length}{' '}
                   {filteredProducts.length === 1 ? 'recurso' : 'recursos'}
                   {searchQuery.trim() ? ` para "${searchQuery.trim()}"` : ''}
                 </p>
               </div>
 
-              {(selectedCategory !== 'Todos os Produtos' || searchQuery.trim()) && (
+              {(selectedCategory !== 'TODOS' || searchQuery.trim()) && (
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedCategory('Todos os Produtos');
+                    setSelectedCategory('TODOS');
                     setSearchQuery('');
                   }}
-                  className="self-start sm:self-auto text-sm font-semibold text-sky-700 hover:underline cursor-pointer"
+                  className="self-start sm:self-auto text-xs sm:text-sm font-bold text-[#C57B57] hover:underline cursor-pointer"
                 >
-                  Mostrar todos os produtos
+                  Mostrar todos os recursos
                 </button>
               )}
             </div>
 
             {filteredProducts.length === 0 ? (
-              <div className="py-16 px-4 text-center rounded-2xl bg-slate-50 border border-slate-100">
-                <div className="w-12 h-12 mx-auto rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-sky-600 mb-3">
+              <div className="py-16 px-4 text-center rounded-2xl bg-[#FFFFFF] border border-[#EADFD3] shadow-xs">
+                <div className="w-12 h-12 mx-auto rounded-full bg-[#FBF8F3] border border-[#EADFD3] flex items-center justify-center text-[#C57B57] mb-3">
                   <BookOpen className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-[#3E2F26]">
                   Nenhum recurso encontrado
                 </h3>
-                <p className="mt-1 text-sm text-slate-600 max-w-md mx-auto">
-                  Não encontramos materiais com os filtros selecionados. Tente outro termo ou veja todas as habilidades.
+                <p className="mt-1 text-xs sm:text-sm text-[#7A685D] max-w-md mx-auto">
+                  Não encontramos materiais com os filtros selecionados. Tente outro termo ou veja todas as categorias pedagógicas.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedCategory('Todos os Produtos');
+                    setSelectedCategory('TODOS');
                     setSearchQuery('');
                   }}
-                  className="mt-4 inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 cursor-pointer"
+                  className="mt-4 inline-flex items-center justify-center min-h-[44px] px-6 py-2 rounded-full bg-[#C57B57] text-white text-xs sm:text-sm font-extrabold hover:bg-[#AC623F] cursor-pointer"
                 >
-                  Ver todos os produtos
+                  Ver todos os recursos
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
                 {filteredProducts.map((product) => (
                   <ProductCard
                     key={product.id}

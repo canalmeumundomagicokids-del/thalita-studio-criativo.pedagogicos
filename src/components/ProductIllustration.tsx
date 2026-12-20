@@ -10,14 +10,22 @@ interface ProductVisualProps {
   className?: string;
 }
 
-const CATEGORY_BACKDROP: Record<SkillCategory, string> = {
-  'Rotinas para Autistas': 'bg-sky-50/90',
-  'Alfabetização': 'bg-amber-50/80',
-  'Cognição': 'bg-emerald-50/85',
-  'Linguagem': 'bg-yellow-50/80',
-  'Coordenação motora': 'bg-sky-50/75',
-  'Sócio emocional': 'bg-rose-50/75',
-  'Ciências': 'bg-emerald-50/80',
+const CATEGORY_BACKDROP: Record<string, string> = {
+  'Alfabetização': 'bg-[#FBF8F3]',
+  'Autismo / TEA': 'bg-[#FBF8F3]',
+  'Rotina Visual': 'bg-[#FBF8F3]',
+  'Coordenação Motora': 'bg-[#FBF8F3]',
+  'Pareamento': 'bg-[#FBF8F3]',
+  'Cores e Formas': 'bg-[#FBF8F3]',
+  'Vida Diária (AVDs)': 'bg-[#FBF8F3]',
+  'Inglês Lúdico': 'bg-[#FBF8F3]',
+  'Materiais em PDF': 'bg-[#FBF8F3]',
+  'Rotinas para Autistas': 'bg-[#FBF8F3]',
+  'Cognição': 'bg-[#FBF8F3]',
+  'Linguagem': 'bg-[#FBF8F3]',
+  'Coordenação motora': 'bg-[#FBF8F3]',
+  'Sócio emocional': 'bg-[#FBF8F3]',
+  'Ciências': 'bg-[#FBF8F3]',
 };
 
 function CustomPedagogicalSvg({ illustrationKey }: { illustrationKey: IllustrationKey }) {

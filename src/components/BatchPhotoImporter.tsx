@@ -9,8 +9,8 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { SKILL_CATEGORIES } from '../types.ts';
-import type { Product, SkillCategory } from '../types.ts';
+import { OFFICIAL_CATEGORIES } from '../types.ts';
+import type { Product, StoreCategory } from '../types.ts';
 import { ProductVisual } from './ProductIllustration.tsx';
 
 interface BatchPhotoImporterProps {
@@ -29,7 +29,7 @@ interface BatchDraftItem {
   confidence: 'alta' | 'media' | 'baixa';
   reason: string;
   name: string;
-  category: SkillCategory;
+  category: StoreCategory;
   priceInput: string;
   description: string;
   pedagogicalObjective: string;
@@ -42,7 +42,7 @@ async function optimizePhotoViaCanvas(file: File): Promise<string> {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxWidth = 800;
+        const maxWidth = 600;
         const scale = img.width > maxWidth ? maxWidth / img.width : 1;
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
@@ -55,7 +55,7 @@ async function optimizePhotoViaCanvas(file: File): Promise<string> {
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.8));
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
       };
       img.onerror = () => reject(new Error(`Arquivo inválido: ${file.name}`));
       img.src = String(reader.result);
@@ -130,15 +130,15 @@ export function BatchPhotoImporter({
             action: 'create',
             targetProductId: products[0]?.id || '',
             confidence: 'baixa',
-            reason: 'Análise automática indisponível no momento. Escolha abaixo se deseja encaixar ou criar um novo recurso.',
+            reason: 'Identificação visual assistida. Escolha abaixo se deseja substituir um item existente ou criar um novo recurso.',
             name: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' '),
-            category: 'Cognição',
-            priceInput: '45,00',
+            category: 'Autismo / TEA',
+            priceInput: '60,00',
             description:
-              'Material pedagógico plastificado resistente feito com carinho para estimular o desenvolvimento e a autonomia.',
+              'Material pedagógico plastificado resistente feito com carinho para estimular o desenvolvimento infantil e a autonomia.',
             pedagogicalObjective:
-              'Recurso visual e tátil plastificado para apoiar pais, professores e terapeutas.',
-            analysisError: data.error || 'Erro ao consultar Gemini.',
+              'Recurso visual e tátil com velcro durável para apoiar pais, professores e terapeutas.',
+            analysisError: data.error || 'Serviço de análise visual.',
           });
           continue;
         }
@@ -148,7 +148,7 @@ export function BatchPhotoImporter({
           confidence: 'alta' | 'media' | 'baixa';
           reason: string;
           suggestedName: string;
-          suggestedCategory: SkillCategory;
+          suggestedCategory: StoreCategory;
           suggestedDescription: string;
           suggestedObjective: string;
         };
@@ -166,10 +166,10 @@ export function BatchPhotoImporter({
           confidence: analysis.confidence,
           reason: analysis.reason,
           name: matchedProduct ? matchedProduct.name : analysis.suggestedName,
-          category: matchedProduct ? matchedProduct.category : analysis.suggestedCategory,
+          category: (matchedProduct ? matchedProduct.category : analysis.suggestedCategory) as StoreCategory,
           priceInput: matchedProduct
             ? matchedProduct.price.toFixed(2).replace('.', ',')
-            : '45,00',
+            : '60,00',
           description: matchedProduct ? matchedProduct.description : analysis.suggestedDescription,
           pedagogicalObjective: matchedProduct
             ? matchedProduct.pedagogicalObjective
@@ -210,7 +210,7 @@ export function BatchPhotoImporter({
           }
         }
         if (patch.action === 'create' && item.action === 'replace') {
-          next.priceInput = '45,00';
+          next.priceInput = '60,00';
         }
         return next;
       })
@@ -235,7 +235,7 @@ export function BatchPhotoImporter({
           imageUrl: item.imageDataUrl,
           name: item.name.trim(),
           category: item.category,
-          price: Number.isFinite(parsedPrice) && parsedPrice > 0 ? parsedPrice : 45.0,
+          price: Number.isFinite(parsedPrice) && parsedPrice > 0 ? parsedPrice : 60.0,
           description: item.description.trim(),
           pedagogicalObjective: item.pedagogicalObjective.trim(),
         };
@@ -278,7 +278,7 @@ export function BatchPhotoImporter({
         data.products,
         parts.length > 0
           ? `Lote publicado: ${parts.join(' e ')} na vitrine!`
-          : 'Catálogo atualizado!'
+          : 'Catálogo atualizado com sucesso!'
       );
     } catch {
       setGlobalError('Erro de conexão ao publicar o lote.');
@@ -293,21 +293,20 @@ export function BatchPhotoImporter({
   return (
     <section
       aria-label="Importador Inteligente de Fotos em Lote"
-      className="bg-gradient-to-br from-sky-50/90 via-white to-emerald-50/60 rounded-2xl border border-sky-200 p-5 sm:p-6 shadow-sm space-y-5"
+      className="bg-[#FFFFFF] rounded-2xl border border-[#EADFD3] p-5 sm:p-6 shadow-xs space-y-5"
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-sky-700">
-            <Sparkles className="w-4 h-4 text-sky-600" />
-            <span>Automação com Gemini (IA)</span>
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C57B57]">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Otimização Leve 600px JPEG + Inteligência Visual</span>
           </div>
-          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
-            📸 Importar Minhas Fotos em Lote (IA)
+          <h2 className="font-serif text-lg sm:text-xl font-bold text-[#3E2F26]">
+            📸 Importar Fotos do Ateliê (Individual ou em Lote)
           </h2>
-          <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-            Selecione várias fotos reais de uma vez. Cada imagem é otimizada (máx. 800px) e a IA
-            identifica automaticamente qual produto da vitrine atualizar ou cria um novo card com
-            título, descrição e categoria prontos para conferir.
+          <p className="text-xs sm:text-sm text-[#7A685D] max-w-2xl leading-relaxed">
+            Selecione uma ou várias fotos de materiais pedagógicos. Cada foto é compactada
+            automaticamente em formato JPEG leve (600px) e você confere na hora antes de salvar na vitrine.
           </p>
         </div>
 
@@ -323,23 +322,23 @@ export function BatchPhotoImporter({
           />
           <label
             htmlFor="batch-photo-input"
-            className={`inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-3 rounded-xl text-sm font-bold shadow-sm transition-colors cursor-pointer w-full md:w-auto ${
+            className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold shadow-xs transition-colors cursor-pointer w-full md:w-auto ${
               isAnalyzing
                 ? 'bg-slate-200 text-slate-500 pointer-events-none'
-                : 'bg-sky-600 text-white hover:bg-sky-700'
+                : 'bg-[#C57B57] text-white hover:bg-[#AC623F]'
             }`}
           >
             {isAnalyzing ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" />
                 <span>
-                  Analisando foto {progressCurrent} de {progressTotal}...
+                  Processando {progressCurrent} de {progressTotal}...
                 </span>
               </>
             ) : (
               <>
-                <ImagePlus className="w-5 h-5" />
-                <span>Selecionar Várias Fotos de Uma Vez</span>
+                <ImagePlus className="w-4 h-4" />
+                <span>Selecionar Fotos em Lote</span>
               </>
             )}
           </label>
@@ -347,16 +346,16 @@ export function BatchPhotoImporter({
       </div>
 
       {isAnalyzing && (
-        <div className="p-4 rounded-xl bg-white border border-sky-100 space-y-2">
-          <div className="flex items-center justify-between text-xs font-semibold text-sky-800">
-            <span>Otimizando fotos e comparando com o catálogo via Gemini...</span>
+        <div className="p-4 rounded-xl bg-[#FBF8F3] border border-[#EADFD3] space-y-2">
+          <div className="flex items-center justify-between text-xs font-bold text-[#3E2F26]">
+            <span>Compactando imagens para 600px e identificando recursos...</span>
             <span className="tabular-nums">
               {progressCurrent} / {progressTotal}
             </span>
           </div>
-          <div className="w-full h-2 rounded-full bg-sky-100 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-[#EADFD3] overflow-hidden">
             <div
-              className="h-full bg-sky-600 transition-all duration-300"
+              className="h-full bg-[#C57B57] transition-all duration-300"
               style={{
                 width: `${progressTotal > 0 ? Math.round((progressCurrent / progressTotal) * 100) : 0}%`,
               }}
@@ -366,22 +365,21 @@ export function BatchPhotoImporter({
       )}
 
       {globalError && (
-        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-sm font-medium text-rose-700">
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-semibold text-rose-700">
           {globalError}
         </div>
       )}
 
       {draftItems.length > 0 && (
-        <div className="space-y-4 pt-2 border-t border-sky-100">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
+        <div className="space-y-4 pt-2 border-t border-[#EADFD3]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FBF8F3] p-4 rounded-xl border border-[#EADFD3]">
             <div>
-              <h3 className="text-base font-extrabold text-slate-900">
-                Conferência Rápida ({draftItems.length}{' '}
-                {draftItems.length === 1 ? 'foto analisada' : 'fotos analisadas'})
+              <h3 className="text-sm font-bold text-[#3E2F26]">
+                Conferência do Lote ({draftItems.length}{' '}
+                {draftItems.length === 1 ? 'foto pronta' : 'fotos prontas'})
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                {replaceCount} para substituir foto existente · {createCount} para criar novo
-                recurso
+              <p className="text-xs text-[#7A685D] mt-0.5">
+                {replaceCount} para substituir foto existente · {createCount} para criar novo recurso
               </p>
             </div>
 
@@ -390,7 +388,7 @@ export function BatchPhotoImporter({
                 type="button"
                 onClick={() => setDraftItems([])}
                 disabled={isPublishing}
-                className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-[#EADFD3] bg-white text-[#7A685D] text-xs font-bold hover:bg-[#FBF8F3] cursor-pointer"
               >
                 Limpar Lote
               </button>
@@ -398,7 +396,7 @@ export function BatchPhotoImporter({
                 type="button"
                 onClick={handlePublishAll}
                 disabled={isPublishing || isAnalyzing}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-5 py-1.5 rounded-xl bg-[#C57B57] text-white text-xs sm:text-sm font-extrabold hover:bg-[#AC623F] transition-colors cursor-pointer disabled:opacity-60 shadow-xs"
               >
                 {isPublishing ? (
                   <>
@@ -422,21 +420,21 @@ export function BatchPhotoImporter({
               return (
                 <div
                   key={item.draftId}
-                  className="bg-white rounded-2xl border border-slate-200 p-4 space-y-4"
+                  className="bg-[#FFFFFF] rounded-2xl border border-[#EADFD3] p-4 space-y-4 shadow-2xs"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#EADFD3]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-extrabold text-slate-900">
+                      <span className="text-xs font-black text-[#3E2F26]">
                         Foto {idx + 1}
                       </span>
-                      <span className="text-slate-300" aria-hidden="true">·</span>
+                      <span className="text-[#EADFD3]" aria-hidden="true">·</span>
                       {item.action === 'replace' && targetProduct ? (
-                        <span className="text-xs sm:text-sm font-bold text-sky-700">
-                          Foto {idx + 1} encaixada em &ldquo;{targetProduct.name}&rdquo;
+                        <span className="text-xs sm:text-sm font-bold text-[#C57B57]">
+                          Substituirá a imagem de &ldquo;{targetProduct.name}&rdquo;
                         </span>
                       ) : (
-                        <span className="text-xs sm:text-sm font-bold text-emerald-700">
-                          Foto {idx + 1} → Novo Recurso Pedagógico Sugerido
+                        <span className="text-xs sm:text-sm font-bold text-[#B88E4A]">
+                          Novo Recurso Pedagógico
                         </span>
                       )}
                     </div>
@@ -444,10 +442,10 @@ export function BatchPhotoImporter({
                     <button
                       type="button"
                       onClick={() => removeDraft(item.draftId)}
-                      className="self-start sm:self-auto inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                      className="self-start sm:self-auto inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      <span>Ignorar esta foto</span>
+                      <span>Ignorar</span>
                     </button>
                   </div>
 
@@ -455,10 +453,10 @@ export function BatchPhotoImporter({
                     <div className="lg:col-span-4 space-y-2">
                       <div className="flex items-center gap-2">
                         <div className="flex-1">
-                          <p className="text-[11px] font-semibold text-slate-500 mb-1">
-                            Nova foto enviada
+                          <p className="text-[10px] font-bold text-[#7A685D] mb-1">
+                            Foto compactada (600px JPEG)
                           </p>
-                          <div className="aspect-[4/3] rounded-xl overflow-hidden border border-sky-200 bg-slate-50">
+                          <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#EADFD3] bg-[#FBF8F3]">
                             <img
                               src={item.imageDataUrl}
                               alt={item.fileName}
@@ -469,12 +467,12 @@ export function BatchPhotoImporter({
 
                         {item.action === 'replace' && targetProduct && (
                           <>
-                            <ArrowRight className="w-4 h-4 text-slate-400 shrink-0 mt-4" />
+                            <ArrowRight className="w-4 h-4 text-[#7A685D] shrink-0 mt-4" />
                             <div className="flex-1">
-                              <p className="text-[11px] font-semibold text-slate-500 mb-1">
-                                Imagem atual
+                              <p className="text-[10px] font-bold text-[#7A685D] mb-1">
+                                Imagem anterior
                               </p>
-                              <div className="aspect-[4/3] rounded-xl overflow-hidden border border-slate-200 bg-slate-50 opacity-80">
+                              <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#EADFD3] bg-[#FBF8F3] opacity-80">
                                 <ProductVisual
                                   name={targetProduct.name}
                                   category={targetProduct.category}
@@ -487,14 +485,9 @@ export function BatchPhotoImporter({
                         )}
                       </div>
 
-                      <p className="text-xs text-slate-600 leading-relaxed">
+                      <p className="text-xs text-[#7A685D] leading-relaxed">
                         {item.reason}
                       </p>
-                      {item.analysisError && (
-                        <p className="text-xs font-medium text-amber-700">
-                          Observação: {item.analysisError}
-                        </p>
-                      )}
                     </div>
 
                     <div className="lg:col-span-8 space-y-3">
@@ -502,10 +495,10 @@ export function BatchPhotoImporter({
                         <button
                           type="button"
                           onClick={() => updateDraft(item.draftId, { action: 'replace' })}
-                          className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
+                          className={`inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
                             item.action === 'replace'
-                              ? 'bg-sky-600 text-white border-sky-600'
-                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                              ? 'bg-[#C57B57] text-white border-[#C57B57]'
+                              : 'bg-[#FBF8F3] text-[#3E2F26] border-[#EADFD3] hover:bg-white'
                           }`}
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
@@ -515,29 +508,29 @@ export function BatchPhotoImporter({
                         <button
                           type="button"
                           onClick={() => updateDraft(item.draftId, { action: 'create' })}
-                          className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
+                          className={`inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
                             item.action === 'create'
-                              ? 'bg-emerald-600 text-white border-emerald-600'
-                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                              ? 'bg-[#B88E4A] text-white border-[#B88E4A]'
+                              : 'bg-[#FBF8F3] text-[#3E2F26] border-[#EADFD3] hover:bg-white'
                           }`}
                         >
                           <Plus className="w-3.5 h-3.5" />
-                          <span>Criar novo produto na vitrine</span>
+                          <span>Cadastrar novo recurso</span>
                         </button>
                       </div>
 
                       {item.action === 'replace' ? (
                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                           <div className="sm:col-span-8">
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
-                              Produto que receberá esta foto
+                            <label className="block text-xs font-bold text-[#3E2F26] mb-1">
+                              Produto que receberá a nova foto
                             </label>
                             <select
                               value={item.targetProductId}
                               onChange={(e) =>
                                 updateDraft(item.draftId, { targetProductId: e.target.value })
                               }
-                              className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-sky-500"
+                              className="w-full h-9 px-3 rounded-xl border border-[#EADFD3] bg-white text-xs text-[#3E2F26] focus:outline-none focus:border-[#C57B57]"
                             >
                               {products.map((p) => (
                                 <option key={p.id} value={p.id}>
@@ -548,7 +541,7 @@ export function BatchPhotoImporter({
                           </div>
 
                           <div className="sm:col-span-4">
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                            <label className="block text-xs font-bold text-[#3E2F26] mb-1">
                               Preço (R$)
                             </label>
                             <input
@@ -558,50 +551,50 @@ export function BatchPhotoImporter({
                               onChange={(e) =>
                                 updateDraft(item.draftId, { priceInput: e.target.value })
                               }
-                              className="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm text-slate-900 tabular-nums focus:outline-none focus:border-sky-500"
+                              className="w-full h-9 px-3 rounded-xl border border-[#EADFD3] text-xs text-[#3E2F26] tabular-nums focus:outline-none focus:border-[#C57B57]"
                             />
                           </div>
 
                           <div className="sm:col-span-12">
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
-                              Título do produto (opcional ajustar)
+                            <label className="block text-xs font-bold text-[#3E2F26] mb-1">
+                              Título do produto (ajuste se desejar)
                             </label>
                             <input
                               type="text"
                               value={item.name}
                               onChange={(e) => updateDraft(item.draftId, { name: e.target.value })}
-                              className="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-sky-500"
+                              className="w-full h-9 px-3 rounded-xl border border-[#EADFD3] text-xs text-[#3E2F26] focus:outline-none focus:border-[#C57B57]"
                             />
                           </div>
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                           <div className="sm:col-span-12">
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
-                              Título sugerido pela IA
+                            <label className="block text-xs font-bold text-[#3E2F26] mb-1">
+                              Título do Novo Recurso
                             </label>
                             <input
                               type="text"
                               value={item.name}
                               onChange={(e) => updateDraft(item.draftId, { name: e.target.value })}
-                              className="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-sky-500"
+                              className="w-full h-9 px-3 rounded-xl border border-[#EADFD3] text-xs text-[#3E2F26] focus:outline-none focus:border-[#C57B57]"
                             />
                           </div>
 
                           <div className="sm:col-span-8">
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
-                              Categoria de Habilidade
+                            <label className="block text-xs font-bold text-[#3E2F26] mb-1">
+                              Seletor Único de Categoria
                             </label>
                             <select
                               value={item.category}
                               onChange={(e) =>
                                 updateDraft(item.draftId, {
-                                  category: e.target.value as SkillCategory,
+                                  category: e.target.value as StoreCategory,
                                 })
                               }
-                              className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-sky-500"
+                              className="w-full h-9 px-3 rounded-xl border border-[#EADFD3] bg-white text-xs text-[#3E2F26] focus:outline-none focus:border-[#C57B57]"
                             >
-                              {SKILL_CATEGORIES.map((cat) => (
+                              {OFFICIAL_CATEGORIES.map((cat) => (
                                 <option key={cat} value={cat}>
                                   {cat}
                                 </option>
@@ -610,8 +603,8 @@ export function BatchPhotoImporter({
                           </div>
 
                           <div className="sm:col-span-4">
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
-                              Preço Base (R$)
+                            <label className="block text-xs font-bold text-[#3E2F26] mb-1">
+                              Preço Integral (R$)
                             </label>
                             <input
                               type="text"
@@ -620,12 +613,12 @@ export function BatchPhotoImporter({
                               onChange={(e) =>
                                 updateDraft(item.draftId, { priceInput: e.target.value })
                               }
-                              className="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm text-slate-900 tabular-nums focus:outline-none focus:border-sky-500"
+                              className="w-full h-9 px-3 rounded-xl border border-[#EADFD3] text-xs text-[#3E2F26] tabular-nums focus:outline-none focus:border-[#C57B57]"
                             />
                           </div>
 
                           <div className="sm:col-span-12">
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                            <label className="block text-xs font-bold text-[#3E2F26] mb-1">
                               Descrição Pedagógica
                             </label>
                             <textarea
@@ -634,7 +627,7 @@ export function BatchPhotoImporter({
                               onChange={(e) =>
                                 updateDraft(item.draftId, { description: e.target.value })
                               }
-                              className="w-full p-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-sky-500"
+                              className="w-full p-2.5 rounded-xl border border-[#EADFD3] text-xs text-[#3E2F26] focus:outline-none focus:border-[#C57B57]"
                             />
                           </div>
                         </div>
@@ -651,7 +644,7 @@ export function BatchPhotoImporter({
               type="button"
               onClick={handlePublishAll}
               disabled={isPublishing || isAnalyzing}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors cursor-pointer disabled:opacity-60 shadow-sm"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#C57B57] text-white text-xs sm:text-sm font-extrabold hover:bg-[#AC623F] transition-colors cursor-pointer disabled:opacity-60 shadow-xs"
             >
               {isPublishing ? (
                 <>
@@ -660,7 +653,7 @@ export function BatchPhotoImporter({
                 </>
               ) : (
                 <>
-                  <Check className="w-5 h-5" />
+                  <Check className="w-4 h-4" />
                   <span>Salvar Tudo na Vitrine</span>
                 </>
               )}

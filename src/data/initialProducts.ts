@@ -4,7 +4,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-1',
     name: 'Livro Musical ("Era uma casa...")',
-    category: 'Linguagem',
+    category: 'Autismo / TEA',
     price: 60.0,
     description:
       'Livro interativo A4 plastificado com fichas musicais em velcro para estimular a fala, ritmo, canto e atenção compartilhada.',
@@ -18,7 +18,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-2',
     name: 'Caixa Sensorial de Areia com Letras ABC',
-    category: 'Coordenação motora',
+    category: 'Coordenação Motora',
     price: 65.0,
     description:
       'Recurso tátil e sensorial para traçar letras na areia com o dedo ou pincel, acompanhado de cards alfabéticos plastificados.',
@@ -32,7 +32,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-3',
     name: 'Kit Educativo TEA Completo (3 Apostilas + 1 Placa)',
-    category: 'Rotinas para Autistas',
+    category: 'Autismo / TEA',
     price: 180.0,
     description:
       'Combo completo com 3 apostilas A4 interativas e 1 placa de apoio visual, desenvolvido para estimular autonomia e comunicação no TEA.',
@@ -46,7 +46,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-4',
     name: 'Kit Cores e Formas Interativo (2 Apostilas)',
-    category: 'Cognição',
+    category: 'Cores e Formas',
     price: 100.0,
     description:
       'Combo com 2 apostilas A4 plastificadas e peças móveis em velcro para identificação, classificação e pareamento de cores e formas.',
@@ -60,7 +60,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-5',
     name: 'Combo Autismo Personalizado com Nome (2 Apostilas + 2 Placas)',
-    category: 'Rotinas para Autistas',
+    category: 'Autismo / TEA',
     price: 160.0,
     description:
       'Combo personalizado com o nome da criança contendo 2 apostilas interativas e 2 placas visuais de rotina e comunicação em velcro.',
@@ -88,7 +88,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-7',
     name: 'Apostila Coordenação Motora (Apague e Escreva)',
-    category: 'Coordenação motora',
+    category: 'Coordenação Motora',
     price: 60.0,
     description:
       'Apostila A4 plastificada reutilizável com traçados, linhas e labirintos divertidos para treinar firmeza no lápis (acompanha caneta).',
@@ -102,7 +102,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-8',
     name: 'Livro Grafomotor (Letras e Traçados)',
-    category: 'Coordenação motora',
+    category: 'Coordenação Motora',
     price: 60.0,
     description:
       'Livro A4 plastificado apague e escreva com percursos guiados e treino progressivo das letras para desenvolver escrita firme e fluida.',
@@ -116,7 +116,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-9',
     name: 'Livro de Inglês Ilustrado (Colors & Vocabulário)',
-    category: 'Linguagem',
+    category: 'Inglês Lúdico',
     price: 60.0,
     description:
       'Livro interativo A4 plastificado com fichas removíveis em velcro para aprender cores e vocabulário básico em inglês brincando.',
@@ -130,7 +130,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-10',
     name: 'Livro de Pareamento Visual',
-    category: 'Cognição',
+    category: 'Pareamento',
     price: 60.0,
     description:
       'Livro A4 plastificado com atividades de pareamento figura-figura e sombras em velcro para estimular foco e percepção visual.',
@@ -144,7 +144,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-11',
     name: 'Apostila Vida Diária (AVDs — Higiene e Autonomia)',
-    category: 'Rotinas para Autistas',
+    category: 'Vida Diária (AVDs)',
     price: 60.0,
     description:
       'Apostila A4 plastificada focada em Atividades de Vida Diária (escovar dentes, banho, vestir-se) com sequência visual em velcro.',
@@ -158,7 +158,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-12',
     name: 'Quadro de Rotina Diária com Velcro (Placa)',
-    category: 'Rotinas para Autistas',
+    category: 'Rotina Visual',
     price: 40.0,
     description:
       'Placa A4 plastificada com pictogramas em velcro para organizar manhã, tarde e noite com clareza, previsibilidade e calma.',
@@ -172,7 +172,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-13',
     name: 'Apostila de Atividades Números e Quantidades',
-    category: 'Cognição',
+    category: 'Cores e Formas',
     price: 60.0,
     description:
       'Apostila A4 plastificada interativa com numerais e fichas de contagem em velcro para associar números e quantidades brincando.',
@@ -186,7 +186,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-14',
     name: 'Livro Quebra-Cabeça Cognitivo',
-    category: 'Cognição',
+    category: 'Cores e Formas',
     price: 60.0,
     description:
       'Livro A4 plastificado com quebra-cabeças ilustrados em velcro de dificuldade progressiva para estimular lógica e percepção espacial.',
@@ -200,7 +200,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-15',
     name: 'Apostila Categorizando Ambientes (O que tem na geladeira/casa)',
-    category: 'Ciências',
+    category: 'Vida Diária (AVDs)',
     price: 60.0,
     description:
       'Apostila A4 plastificada com velcro para identificar alimentos e objetos pertencentes à geladeira, cozinha, quarto e banheiro.',
@@ -214,7 +214,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-16',
     name: 'Livro da Associação Lógica',
-    category: 'Cognição',
+    category: 'Pareamento',
     price: 60.0,
     description:
       'Livro interativo A4 plastificado com pares lógicos em velcro (ex: sapato e pé, chuva e guarda-chuva) para estimular conexões mentais.',
@@ -228,7 +228,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-17',
     name: 'Livro dos Opostos Ilustrado',
-    category: 'Sócio emocional',
+    category: 'Autismo / TEA',
     price: 60.0,
     description:
       'Livro A4 plastificado com pares de opostos e sentimentos (alegre/triste, calmo/agitado, grande/pequeno) em fichas com velcro.',
@@ -242,7 +242,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-18',
     name: 'Fichário PECS A5 Completo de Comunicação',
-    category: 'Rotinas para Autistas',
+    category: 'Autismo / TEA',
     price: 90.0,
     description:
       'Fichário portátil tamanho A5 plastificado com divisórias, tira de sentença e pictogramas em velcro para comunicação alternativa (PECS).',
@@ -252,5 +252,33 @@ export const INITIAL_PRODUCTS: Product[] = [
       'Fichário A5 resistente com páginas plastificadas em Polaseal, tira de frase frontal e pictogramas com velcro.',
     allowPersonalization: true,
     illustrationKey: 'fichario_pecs',
+  },
+  {
+    id: 'prod-19',
+    name: 'Apostila Digital TEA e Rotinas em PDF',
+    category: 'Materiais em PDF',
+    price: 35.0,
+    description:
+      'Arquivo digital em PDF de alta qualidade pronto para imprimir, montar ou laminar em casa ou na escola com pictogramas de rotina diária.',
+    pedagogicalObjective:
+      'Oferece acesso ágil e econômico para terapeutas e pais imprimirem fichas visuais e sequências estruturadas.',
+    finishDetails:
+      'Arquivo digital PDF enviado imediatamente após a confirmação via WhatsApp ou e-mail com guia de impressão.',
+    allowPersonalization: false,
+    illustrationKey: 'comunicacao_alternativa',
+  },
+  {
+    id: 'prod-20',
+    name: 'Combo Alfabetização e Grafomotor em PDF',
+    category: 'Materiais em PDF',
+    price: 39.0,
+    description:
+      'Kit digital completo em PDF para treino de traçados, pareamento de letras e coordenação motora fina com ilustrações exclusivas.',
+    pedagogicalObjective:
+      'Estimula a consciência fonológica e o controle do lápis com fichas que podem ser impressas quantas vezes precisar.',
+    finishDetails:
+      'Download instantâneo em formato PDF de alta resolução, pronto para folhas tamanho A4.',
+    allowPersonalization: false,
+    illustrationKey: 'escrevendo_letras',
   },
 ];

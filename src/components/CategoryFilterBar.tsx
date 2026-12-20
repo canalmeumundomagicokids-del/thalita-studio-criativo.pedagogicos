@@ -1,5 +1,17 @@
-import { FILTER_OPTIONS } from '../types.ts';
-import type { FilterOption } from '../types.ts';
+import {
+  BookOpen,
+  Calendar,
+  CircleDot,
+  Copy,
+  FileDown,
+  Globe,
+  Hand,
+  Home,
+  Layers,
+  Puzzle,
+} from 'lucide-react';
+import { CATEGORY_FILTERS } from '../types.ts';
+import type { CategoryFilter, FilterOption } from '../types.ts';
 
 interface CategoryFilterBarProps {
   selectedCategory: FilterOption;
@@ -8,27 +20,24 @@ interface CategoryFilterBarProps {
   categoryCounts: Record<string, number>;
 }
 
-const FILTER_ICON: Record<FilterOption, string> = {
-  'Todos os Produtos': '🛍️',
-  'Alfabetização': '📚',
-  'Cognição': '🧠',
-  'Linguagem': '🗣️',
-  'Coordenação motora': '✋',
-  'Sócio emocional': '💖',
-  'Ciências': '🌱',
-  'Rotinas para Autistas': '🧩',
-};
+interface CategoryConfig {
+  label: CategoryFilter;
+  subtext: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
 
-const FILTER_ACTIVE_STYLE: Record<FilterOption, string> = {
-  'Todos os Produtos': 'bg-slate-900 text-white border-slate-900 shadow-sm',
-  'Alfabetização': 'bg-amber-600 text-white border-amber-600 shadow-sm',
-  'Cognição': 'bg-emerald-600 text-white border-emerald-600 shadow-sm',
-  'Linguagem': 'bg-sky-600 text-white border-sky-600 shadow-sm',
-  'Coordenação motora': 'bg-teal-600 text-white border-teal-600 shadow-sm',
-  'Sócio emocional': 'bg-[#C84335] text-white border-[#C84335] shadow-sm',
-  'Ciências': 'bg-green-700 text-white border-green-700 shadow-sm',
-  'Rotinas para Autistas': 'bg-sky-700 text-white border-sky-700 shadow-sm',
-};
+const CATEGORY_CONFIGS: CategoryConfig[] = [
+  { label: 'TODOS', subtext: 'Todos', icon: Layers },
+  { label: 'ALFABETIZAÇÃO', subtext: 'Letras e Sons', icon: BookOpen },
+  { label: 'AUTISMO / TEA', subtext: 'Inclusão e Apoio', icon: Puzzle },
+  { label: 'ROTINA VISUAL', subtext: 'Previsibilidade', icon: Calendar },
+  { label: 'COORDENAÇÃO MOTORA', subtext: 'Grafomotor', icon: Hand },
+  { label: 'PAREAMENTO', subtext: 'Sombras e Pares', icon: Copy },
+  { label: 'CORES E FORMAS', subtext: 'Classificação', icon: CircleDot },
+  { label: 'VIDA DIÁRIA (AVDs)', subtext: 'Autonomia', icon: Home },
+  { label: 'INGLÊS LÚDICO', subtext: 'Bilíngue Kids', icon: Globe },
+  { label: 'MATERIAIS EM PDF', subtext: 'Download Rápido', icon: FileDown },
+];
 
 export function CategoryFilterBar({
   selectedCategory,
@@ -37,53 +46,72 @@ export function CategoryFilterBar({
   categoryCounts,
 }: CategoryFilterBarProps) {
   return (
-    <section aria-label="Categorias de habilidades" className="bg-white border-b border-slate-200/80">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
-        <div className="flex items-center justify-between gap-4 mb-3">
-          <h2 className="text-sm font-bold text-slate-800">
-            Escolha pela categoria de habilidade
-          </h2>
-          <span className="text-xs font-medium text-slate-500 tabular-nums">
-            {totalCount} {totalCount === 1 ? 'recurso disponível' : 'recursos disponíveis'}
+    <nav
+      aria-label="Carrossel de Categorias Pedagógicas"
+      className="w-full bg-[#FFFFFF] border-b border-[#EADFD3] py-4 sm:py-6 shadow-[0_1px_4px_rgba(62,47,38,0.02)]"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between gap-3 mb-3.5">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[#C57B57]" aria-hidden="true" />
+            <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#3E2F26]">
+              Categorias Pedagógicas
+            </h2>
+          </div>
+          <span className="text-[11px] sm:text-xs font-semibold text-[#7A685D] tabular-nums">
+            {totalCount} recursos no catálogo
           </span>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible">
-          {FILTER_OPTIONS.map((option) => {
-            const isActive = selectedCategory === option;
+        {/* Linha horizontal com botões circulares delicados */}
+        <div className="flex items-start gap-4 sm:gap-6 overflow-x-auto no-scrollbar py-2 px-1">
+          {CATEGORY_CONFIGS.map((item) => {
+            const isActive =
+              selectedCategory === item.label ||
+              (item.label === 'TODOS' && selectedCategory === 'Todos os Produtos');
+            const Icon = item.icon;
             const count =
-              option === 'Todos os Produtos'
-                ? totalCount
-                : categoryCounts[option] ?? 0;
+              item.label === 'TODOS' ? totalCount : categoryCounts[item.label] ?? 0;
 
             return (
               <button
-                key={option}
+                key={item.label}
                 type="button"
-                onClick={() => onSelectCategory(option)}
+                onClick={() => onSelectCategory(item.label)}
                 aria-pressed={isActive}
-                className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                  isActive
-                    ? FILTER_ACTIVE_STYLE[option]
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50 hover:border-sky-200 hover:text-slate-900'
-                }`}
+                className="group flex flex-col items-center shrink-0 cursor-pointer focus-visible:outline-none text-left"
               >
-                <span aria-hidden="true" className="text-base leading-none">
-                  {FILTER_ICON[option]}
-                </span>
-                <span>{option}</span>
-                <span
-                  className={`text-xs tabular-nums ${
-                    isActive ? 'text-white/85' : 'text-slate-400'
+                {/* Círculo delicado com borda terracota/dourada */}
+                <div
+                  className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center transition-all duration-200 border-2 ${
+                    isActive
+                      ? 'border-[#C57B57] bg-gradient-to-br from-[#C57B57] to-[#AC623F] text-white shadow-[0_4px_12px_rgba(197,123,87,0.35)] scale-105 ring-4 ring-[#C57B57]/15'
+                      : 'border-[#EADFD3] bg-[#FBF8F3] text-[#7A685D] group-hover:border-[#B88E4A] group-hover:text-[#C57B57] group-hover:bg-white group-hover:scale-102 shadow-2xs'
                   }`}
                 >
-                  ({count})
+                  <Icon className="w-6 h-6 sm:w-7 sm:h-7 stroke-[1.8]" />
+                  {count > 0 && !isActive && (
+                    <span className="absolute -top-1 -right-1 min-w-[17px] h-4.5 px-1 rounded-full bg-white border border-[#EADFD3] text-[9px] font-extrabold text-[#7A685D] tabular-nums flex items-center justify-center shadow-2xs">
+                      {count}
+                    </span>
+                  )}
+                </div>
+
+                {/* Nome em caixa alta abaixo */}
+                <span
+                  className={`mt-2 text-[10px] sm:text-[11px] font-extrabold tracking-wider uppercase text-center max-w-[80px] sm:max-w-[90px] leading-tight transition-colors line-clamp-2 ${
+                    isActive
+                      ? 'text-[#C57B57]'
+                      : 'text-[#3E2F26] group-hover:text-[#C57B57]'
+                  }`}
+                >
+                  {item.label}
                 </span>
               </button>
             );
           })}
         </div>
       </div>
-    </section>
+    </nav>
   );
 }

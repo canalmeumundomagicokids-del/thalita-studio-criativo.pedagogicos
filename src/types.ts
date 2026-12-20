@@ -1,28 +1,63 @@
-export type SkillCategory =
+export type StoreCategory =
   | 'Alfabetização'
-  | 'Cognição'
+  | 'Autismo / TEA'
+  | 'Rotina Visual'
+  | 'Coordenação Motora'
+  | 'Pareamento'
+  | 'Cores e Formas'
+  | 'Vida Diária (AVDs)'
+  | 'Inglês Lúdico'
+  | 'Materiais em PDF'
   | 'Linguagem'
+  | 'Cognição'
   | 'Coordenação motora'
   | 'Sócio emocional'
   | 'Ciências'
   | 'Rotinas para Autistas';
 
-export type FilterOption = 'Todos os Produtos' | SkillCategory;
+export type SkillCategory = StoreCategory;
 
-export const SKILL_CATEGORIES: SkillCategory[] = [
+export type CategoryFilter =
+  | 'TODOS'
+  | 'ALFABETIZAÇÃO'
+  | 'AUTISMO / TEA'
+  | 'ROTINA VISUAL'
+  | 'COORDENAÇÃO MOTORA'
+  | 'PAREAMENTO'
+  | 'CORES E FORMAS'
+  | 'VIDA DIÁRIA (AVDs)'
+  | 'INGLÊS LÚDICO'
+  | 'MATERIAIS EM PDF';
+
+export type FilterOption = CategoryFilter | 'Todos os Produtos';
+
+export const OFFICIAL_CATEGORIES: StoreCategory[] = [
   'Alfabetização',
-  'Cognição',
-  'Linguagem',
-  'Coordenação motora',
-  'Sócio emocional',
-  'Ciências',
-  'Rotinas para Autistas',
+  'Autismo / TEA',
+  'Rotina Visual',
+  'Coordenação Motora',
+  'Pareamento',
+  'Cores e Formas',
+  'Vida Diária (AVDs)',
+  'Inglês Lúdico',
+  'Materiais em PDF',
 ];
 
-export const FILTER_OPTIONS: FilterOption[] = [
-  'Todos os Produtos',
-  ...SKILL_CATEGORIES,
+export const CATEGORY_FILTERS: CategoryFilter[] = [
+  'TODOS',
+  'ALFABETIZAÇÃO',
+  'AUTISMO / TEA',
+  'ROTINA VISUAL',
+  'COORDENAÇÃO MOTORA',
+  'PAREAMENTO',
+  'CORES E FORMAS',
+  'VIDA DIÁRIA (AVDs)',
+  'INGLÊS LÚDICO',
+  'MATERIAIS EM PDF',
 ];
+
+export const SKILL_CATEGORIES: StoreCategory[] = OFFICIAL_CATEGORIES;
+export const FILTER_OPTIONS: FilterOption[] = CATEGORY_FILTERS;
 
 export type IllustrationKey =
   | 'comunicacao_alternativa'

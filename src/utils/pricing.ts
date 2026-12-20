@@ -5,6 +5,12 @@ export const WHATSAPP_DISPLAY = '(11) 96054-5145';
 export const CUSTOM_QUOTE_WHATSAPP_URL =
   'https://wa.me/5511960545145?text=Ol%C3%A1%2C%20Thalita!%20Gostaria%20de%20um%20or%C3%A7amento%20personalizado%20com%20nome%2Ffoto%20para%20uma%20crian%C3%A7a.';
 
+export const PINTEREST_URL = 'https://br.pinterest.com/Studiothalitacriativa/';
+export const INSTAGRAM_URL = 'https://www.instagram.com/big.artes.digitais/';
+export const WHATSAPP_QUOTE_URL = 'https://wa.me/5511960545145';
+export const WHATSAPP_ASSISTANT_URL =
+  'https://wa.me/5511960545145?text=Ol%C3%A1%2C%20Thalita!%20Gostaria%20de%20um%20or%C3%A7amento%20de%20materiais%20pedag%C3%B3gicos%20personalizados.';
+
 export function formatBRL(value: number): string {
   return value.toLocaleString('pt-BR', {
     style: 'currency',
@@ -18,6 +24,25 @@ export function getPixPrice(basePrice: number): number {
 
 export function getInstallmentValue(basePrice: number, installments = 3): number {
   return Math.round((basePrice / installments) * 100) / 100;
+}
+
+export function buildSingleProductWhatsAppUrl(product: {
+  name: string;
+  category: string;
+  price: number;
+}): string {
+  const pixPrice = getPixPrice(product.price);
+  const text = [
+    'Olá, Thalita Studio Criativo! Gostaria de encomendar este recurso pedagógico:',
+    '',
+    `*Recurso:* ${product.name}`,
+    `*Categoria:* ${product.category}`,
+    `*Preço:* ${formatBRL(pixPrice)} no Pix à vista (5% OFF) ou ${formatBRL(product.price)} integral`,
+    '',
+    'Poderia me passar os dados para pagamento e prazo de entrega?',
+  ].join('\n');
+
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
 export function buildWhatsAppOrderUrl(params: {

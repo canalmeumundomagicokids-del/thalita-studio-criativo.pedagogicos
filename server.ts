@@ -51,7 +51,18 @@ function saveProducts(products: Product[]): void {
 }
 
 function isValidCategory(value: unknown): value is SkillCategory {
-  return typeof value === 'string' && (SKILL_CATEGORIES as string[]).includes(value);
+  return (
+    typeof value === 'string' &&
+    ((SKILL_CATEGORIES as string[]).includes(value) ||
+      [
+        'Cognição',
+        'Linguagem',
+        'Coordenação motora',
+        'Sócio emocional',
+        'Ciências',
+        'Rotinas para Autistas',
+      ].includes(value))
+  );
 }
 
 function isAuthorized(req: Request): boolean {
@@ -289,14 +300,16 @@ async function startServer() {
                 type: 'string',
                 enum: [
                   'Alfabetização',
-                  'Cognição',
-                  'Linguagem',
-                  'Coordenação motora',
-                  'Sócio emocional',
-                  'Ciências',
-                  'Rotinas para Autistas',
+                  'Autismo / TEA',
+                  'Rotina Visual',
+                  'Coordenação Motora',
+                  'Pareamento',
+                  'Cores e Formas',
+                  'Vida Diária (AVDs)',
+                  'Inglês Lúdico',
+                  'Materiais em PDF',
                 ],
-                description: 'Uma das 7 categorias exatas de habilidades.',
+                description: 'Uma das categorias oficiais da loja.',
               },
               suggestedDescription: {
                 type: 'string',

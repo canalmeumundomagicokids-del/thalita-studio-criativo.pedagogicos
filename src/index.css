@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-display: "Plus Jakarta Sans", "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-bg: #FBF8F3;
+  --color-brand-card: #FFFFFF;
+  --color-brand-border: #EADFD3;
+  --color-brand-terracotta: #C57B57;
+  --color-brand-terracotta-dark: #AC623F;
+  --color-brand-gold: #B88E4A;
+  --color-brand-coffee: #3E2F26;
+  --color-brand-muted: #7A685D;
 }
 
 @layer base {
@@ -10,6 +20,8 @@
   body {
     overflow-x: hidden;
     font-family: var(--font-sans);
+    background-color: #FBF8F3;
+    color: #3E2F26;
     scroll-behavior: smooth;
   }
 
@@ -18,6 +30,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    color: #3E2F26;
   }
 }
 
