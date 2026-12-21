@@ -27,10 +27,16 @@ import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton.tsx'
 import {
   getLocalProducts,
   getLocalBanners,
+  getLocalFounderPhoto,
+  getLocalInstitutionalBanner,
   fetchStoreProducts,
   fetchStoreBanners,
+  fetchStoreFounderPhoto,
+  fetchStoreInstitutionalBanner,
   saveLocalProducts,
   saveLocalBanners,
+  saveLocalFounderPhoto,
+  saveLocalInstitutionalBanner,
 } from './services/storeSync.ts';
 
 const CART_STORAGE_KEY = 'thalita_criativa_cart_v2';
@@ -127,6 +133,10 @@ export default function App() {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
   const [products, setProducts] = useState<Product[]>(() => getLocalProducts());
   const [banners, setBanners] = useState<PromoBannerItem[]>(() => getLocalBanners());
+  const [founderPhoto, setFounderPhoto] = useState<string | null>(() => getLocalFounderPhoto());
+  const [institutionalBanner, setInstitutionalBanner] = useState<string | null>(() =>
+    getLocalInstitutionalBanner()
+  );
   const [selectedCategory, setSelectedCategory] = useState<FilterOption>('TODOS');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -149,10 +159,13 @@ export default function App() {
 
   const handleSyncStore = async () => {
     try {
-      const [fetchedProducts, fetchedBanners] = await Promise.all([
-        fetchStoreProducts(),
-        fetchStoreBanners(),
-      ]);
+      const [fetchedProducts, fetchedBanners, fetchedFounderPhoto, fetchedInstitutionalBanner] =
+        await Promise.all([
+          fetchStoreProducts(),
+          fetchStoreBanners(),
+          fetchStoreFounderPhoto(),
+          fetchStoreInstitutionalBanner(),
+        ]);
       if (Array.isArray(fetchedProducts) && fetchedProducts.length > 0) {
         setProducts(fetchedProducts);
         saveLocalProducts(fetchedProducts);
@@ -160,6 +173,14 @@ export default function App() {
       if (Array.isArray(fetchedBanners)) {
         setBanners(fetchedBanners);
         saveLocalBanners(fetchedBanners);
+      }
+      if (fetchedFounderPhoto !== undefined) {
+        setFounderPhoto(fetchedFounderPhoto);
+        saveLocalFounderPhoto(fetchedFounderPhoto);
+      }
+      if (fetchedInstitutionalBanner !== undefined) {
+        setInstitutionalBanner(fetchedInstitutionalBanner);
+        saveLocalInstitutionalBanner(fetchedInstitutionalBanner);
       }
     } catch (err) {
       console.warn('Store sync warning:', err);
@@ -298,6 +319,16 @@ export default function App() {
             setBanners(updated);
             saveLocalBanners(updated);
           }}
+          founderPhoto={founderPhoto}
+          onFounderPhotoUpdated={(url) => {
+            setFounderPhoto(url);
+            saveLocalFounderPhoto(url);
+          }}
+          institutionalBanner={institutionalBanner}
+          onInstitutionalBannerUpdated={(url) => {
+            setInstitutionalBanner(url);
+            saveLocalInstitutionalBanner(url);
+          }}
           onBackToStore={() => navigate('/')}
           onSyncStore={handleSyncStore}
         />
@@ -326,7 +357,11 @@ export default function App() {
           {banners.length > 0 ? (
             <CustomBannerCarousel banners={banners} />
           ) : (
-            <HeroBanner onExploreCatalog={handleExploreCatalog} />
+            <HeroBanner
+              onExploreCatalog={handleExploreCatalog}
+              founderPhoto={founderPhoto}
+              institutionalBanner={institutionalBanner}
+            />
           )}
 
           {/* Carrossel Dinâmico de Produtos Reais Passando Automaticamente */}
@@ -407,7 +442,10 @@ export default function App() {
           </section>
 
           <PersonalizationBanner />
-          <TrustAndStorySections />
+          <TrustAndStorySections
+            founderPhoto={founderPhoto}
+            institutionalBanner={institutionalBanner}
+          />
         </main>
       )}
 

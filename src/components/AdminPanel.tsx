@@ -19,6 +19,8 @@ import { ProductVisual } from './ProductIllustration.tsx';
 import { BatchPhotoImporter } from './BatchPhotoImporter.tsx';
 import { ImageBannerManager } from './ImageBannerManager.tsx';
 import type { PromoBannerItem } from './ImageBannerManager';
+import { FounderPhotoManager } from './FounderPhotoManager.tsx';
+import { InstitutionalBannerManager } from './InstitutionalBannerManager.tsx';
 import {
   isSupabaseConfigured,
   saveProductToStore,
@@ -31,6 +33,10 @@ interface AdminPanelProps {
   onProductsUpdated: (products: Product[]) => void;
   banners: PromoBannerItem[];
   onBannersUpdated: (banners: PromoBannerItem[]) => void;
+  founderPhoto?: string | null;
+  onFounderPhotoUpdated?: (url: string | null) => void;
+  institutionalBanner?: string | null;
+  onInstitutionalBannerUpdated?: (url: string | null) => void;
   onBackToStore: () => void;
   onSyncStore?: () => Promise<void>;
 }
@@ -71,6 +77,10 @@ export function AdminPanel({
   onProductsUpdated,
   banners,
   onBannersUpdated,
+  founderPhoto = null,
+  onFounderPhotoUpdated,
+  institutionalBanner = null,
+  onInstitutionalBannerUpdated,
   onBackToStore,
   onSyncStore,
 }: AdminPanelProps) {
@@ -407,6 +417,24 @@ export function AdminPanel({
             onBannersUpdated(updatedBanners);
             showToast('Banners promocionais atualizados com sucesso!');
           }}
+        />
+
+        <InstitutionalBannerManager
+          institutionalBanner={institutionalBanner}
+          adminPassword={adminPassword}
+          onBannerUpdated={(newBannerUrl) => {
+            onInstitutionalBannerUpdated?.(newBannerUrl);
+          }}
+          showToast={showToast}
+        />
+
+        <FounderPhotoManager
+          founderPhoto={founderPhoto}
+          adminPassword={adminPassword}
+          onPhotoUpdated={(newPhotoUrl) => {
+            onFounderPhotoUpdated?.(newPhotoUrl);
+          }}
+          showToast={showToast}
         />
 
         {showForm && (

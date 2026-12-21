@@ -35,7 +35,14 @@ export function Footer({ onNavigateAdmin }: FooterProps) {
               cantos arredondados e velcro resistente — desenvolvidos com amor para crianças autistas (TEA),
               famílias, escolas e terapeutas.
             </p>
-            <div className="flex items-center gap-3 mt-3.5 text-xs font-['Fredoka'] font-semibold text-[#7A685D]">
+            <div className="flex flex-wrap items-center gap-3 mt-3.5 text-xs font-['Fredoka'] font-semibold text-[#7A685D]">
+              <a
+                href="#quem-somos"
+                className="hover:text-[#FF85B3] transition-colors text-[#FF85B3]"
+              >
+                💖 Quem Somos
+              </a>
+              <span>·</span>
               <a
                 href={PINTEREST_URL}
                 target="_blank"

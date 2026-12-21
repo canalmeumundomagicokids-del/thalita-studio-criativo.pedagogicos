@@ -50,7 +50,15 @@ const TIPS = [
   },
 ];
 
-export function TrustAndStorySections() {
+interface TrustAndStorySectionsProps {
+  founderPhoto?: string | null;
+  institutionalBanner?: string | null;
+}
+
+export function TrustAndStorySections({
+  founderPhoto,
+  institutionalBanner,
+}: TrustAndStorySectionsProps) {
   return (
     <div className="space-y-12 sm:space-y-16 py-10 sm:py-14 bg-gradient-to-b from-[#FFF9F5] via-white to-[#FFF9F5] border-t border-[#FFB36B]/20">
       {/* Provas Sociais */}
@@ -96,45 +104,113 @@ export function TrustAndStorySections() {
         </div>
       </section>
 
-      {/* Quem Sou Eu */}
+      {/* Quem Somos • Nossa História */}
       <section
+        id="quem-somos"
         aria-label="História da Thalita Studio Criativo"
         className="max-w-7xl mx-auto px-4 sm:px-6"
       >
-        <div className="rounded-3xl bg-gradient-to-br from-[#FFFFFF] via-[#FFF9F5] to-[#FFF0F6] border-2 border-[#FF85B3]/25 p-6 sm:p-10 shadow-[0_4px_20px_rgba(255,133,179,0.08)]">
-          <div className="max-w-4xl mx-auto space-y-4">
-            <h2 className="font-['Fredoka'] text-2xl sm:text-3xl font-bold text-[#3E2F26] text-balance">
-              Quem Sou Eu • Uma História de Amor, Necessidade e Propósito 💖
-            </h2>
-
-            <p className="font-['Caveat'] text-xl text-[#FF85B3] font-bold">
-              Cada material nasce da experiência de mãe atípica e do amor pelo desenvolvimento infantil!
-            </p>
-
-            <p className="text-xs sm:text-sm text-[#7A685D] leading-relaxed font-['Nunito']">
-              Olá, eu sou a Thalita! Sou mãe atípica de uma princesa autista e epiléptica. A nossa
-              história começou dentro da minha própria casa, pela necessidade real de criar
-              materiais visuais, sensoriais e educativos adaptados para estimular e acolher a minha
-              filha no dia a dia. Ao ver o quanto aqueles recursos faziam diferença na vida dela,
-              uni essa vivência de mãe com a estrutura profissional da minha papelaria e gráfica —
-              onde já atuo há mais de 3 anos — e com a minha formação como Técnica em Enfermagem e
-              estudante de Psicopedagogia e Recursos Humanos. Hoje, cada apostila e placa sai do
-              nosso ateliê feita à mão, com acabamento plastificado seguro e adaptada com muito
-              carinho para ajudar outras famílias, escolas e terapeutas!
-            </p>
-
-            <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="bg-white border-2 border-[#FF85B3]/30 rounded-2xl px-4 py-3 text-xs sm:text-sm font-['Fredoka'] font-bold text-[#FF85B3] shadow-2xs text-center">
-                💖 Mãe Atípica
+        <div className="rounded-3xl bg-gradient-to-br from-[#FFFFFF] via-[#FFF9F5] to-[#FFF0F6] border-2 border-[#FF85B3]/25 p-3 sm:p-6 shadow-[0_6px_24px_rgba(255,133,179,0.1)] relative overflow-hidden">
+          {institutionalBanner ? (
+            <div className="w-full space-y-4">
+              <div className="w-full rounded-[20px] bg-white border-2 border-[#FF85B3]/25 p-1.5 sm:p-2 shadow-xs">
+                <img
+                  src={institutionalBanner}
+                  alt="Thalita Studio Criativo • Mãe Atípica & Empreendedora • Quem Somos"
+                  className="w-full h-auto object-contain rounded-[20px] block"
+                />
               </div>
-              <div className="bg-white border-2 border-[#80D4FF]/30 rounded-2xl px-4 py-3 text-xs sm:text-sm font-['Fredoka'] font-bold text-[#0099E6] shadow-2xs text-center">
-                🖨️ Papelaria &amp; Gráfica Própria
-              </div>
-              <div className="bg-white border-2 border-[#8CE9D4]/40 rounded-2xl px-4 py-3 text-xs sm:text-sm font-['Fredoka'] font-bold text-[#48CDB0] shadow-2xs text-center">
-                🧩 Enfermagem &amp; Psicopedagogia
+
+              <div className="pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="bg-white border-2 border-[#FF85B3]/35 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-['Fredoka'] font-bold text-[#FF85B3] shadow-2xs text-center">
+                  💖 Mãe Atípica
+                </div>
+                <div className="bg-white border-2 border-[#80D4FF]/40 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-['Fredoka'] font-bold text-[#0099E6] shadow-2xs text-center">
+                  🖨️ Papelaria &amp; Gráfica Própria
+                </div>
+                <div className="bg-white border-2 border-[#8CE9D4]/50 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-['Fredoka'] font-bold text-[#48CDB0] shadow-2xs text-center">
+                  🧩 Polaseal &amp; Velcro Durável
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div className="p-3 sm:p-4 flex flex-col md:flex-row items-center md:items-start gap-8 lg:gap-10">
+              {/* Foto quadrada da fundadora com borda dupla Candy Colors (#FF85B3 e #FFE066) */}
+              <div className="shrink-0 flex flex-col items-center">
+                <div className="p-2 sm:p-2.5 rounded-[32px] bg-gradient-to-tr from-[#FFE066] via-[#FF85B3] to-[#80D4FF] shadow-[0_12px_32px_rgba(255,133,179,0.22)]">
+                  <div className="p-1 sm:p-1.5 rounded-[28px] bg-white border-2 border-[#FFE066]/60">
+                    <div
+                      className="w-[280px] h-[280px] max-w-[82vw] max-h-[82vw] aspect-square rounded-[24px] overflow-hidden bg-gradient-to-br from-[#FFF0F6] to-[#FFF9F5] border-2 border-[#FF85B3]/50 flex items-center justify-center relative shadow-inner"
+                    >
+                      {founderPhoto ? (
+                        <img
+                          src={founderPhoto}
+                          alt="Thalita - Mãe atípica, empreendedora e idealizadora da Thalita Studio Criativo"
+                          className="w-full h-full aspect-square rounded-[24px] object-cover object-top"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                          <div className="w-20 h-20 rounded-full bg-[#FFF0F6] border-2 border-[#FF85B3]/40 flex items-center justify-center text-[#FF85B3] mb-3 shadow-inner">
+                            <span className="text-4xl" role="img" aria-label="Thalita">👩‍👧‍👦</span>
+                          </div>
+                          <span className="font-['Fredoka'] font-bold text-sm text-[#FF6B9D]">
+                            Thalita
+                          </span>
+                          <span className="font-['Caveat'] text-xs text-[#7A685D] mt-0.5">
+                            Mãe Atípica &amp; Empreendedora
+                          </span>
+                          <span className="mt-2.5 text-[11px] text-[#FF85B3] font-['Fredoka'] bg-white px-3 py-1 rounded-full border border-[#FF85B3]/35 shadow-2xs">
+                            📸 Foto Original do Ateliê
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <span className="mt-3 font-['Caveat'] text-sm sm:text-base font-bold text-[#FF85B3] tracking-wide text-center">
+                  ✨ Thalita • Idealizadora do Studio
+                </span>
+              </div>
+
+              {/* Conteúdo Institucional Humanizado ao lado da Foto */}
+              <div className="flex-1 space-y-3.5 text-center md:text-left">
+                {/* Selo: "💖 MÃE ATÍPICA & EMPREENDEDORA" em fonte gordinha "Fredoka" colorida */}
+                <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FFF0F6] border-2 border-[#FF85B3]/40 shadow-xs">
+                  <span className="font-['Fredoka'] font-bold text-xs sm:text-sm text-[#FF6B9D] tracking-wide">
+                    💖 MÃE ATÍPICA &amp; EMPREENDEDORA
+                  </span>
+                </div>
+
+                <h2 className="font-['Fredoka'] text-2xl sm:text-3xl lg:text-4xl font-bold text-[#3E2F26] text-balance">
+                  <span className="text-[#FF6B9D]">Quem Somos</span>{' '}
+                  <span className="text-[#FFB703]">•</span>{' '}
+                  <span className="text-[#00B4D8]">Nossa História</span> 💖
+                </h2>
+
+                <p className="font-['Caveat'] text-lg sm:text-xl text-[#FF85B3] font-bold">
+                  Cada material nasce da experiência de mãe atípica e do amor pelo desenvolvimento infantil!
+                </p>
+
+                {/* Texto fiel solicitado pelo usuário */}
+                <p className="text-xs sm:text-sm md:text-[15px] text-[#4A4E69] leading-relaxed font-['Nunito']">
+                  Olá! Eu sou a Thalita, mãe atípica, empreendedora e idealizadora da Thalita Studio Criativo. Tudo começou dentro de casa, criando materiais lúdicos, visuais e concretos para estimular o desenvolvimento, a autonomia e a comunicação do meu filho. Hoje, transformo essa vivência real em recursos pedagógicos plastificados, duráveis e personalizados com carinho para apoiar famílias, escolas e terapeutas em todo o Brasil.
+                </p>
+
+                {/* Selos de Garantia e Acabamento */}
+                <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="bg-white border-2 border-[#FF85B3]/35 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-['Fredoka'] font-bold text-[#FF85B3] shadow-2xs text-center">
+                    💖 Mãe Atípica
+                  </div>
+                  <div className="bg-white border-2 border-[#80D4FF]/40 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-['Fredoka'] font-bold text-[#0099E6] shadow-2xs text-center">
+                    🖨️ Papelaria &amp; Gráfica Própria
+                  </div>
+                  <div className="bg-white border-2 border-[#8CE9D4]/50 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-['Fredoka'] font-bold text-[#48CDB0] shadow-2xs text-center">
+                    🧩 Polaseal &amp; Velcro Durável
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

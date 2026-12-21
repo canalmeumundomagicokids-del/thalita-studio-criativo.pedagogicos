@@ -30,6 +30,8 @@ const __dirname = path.dirname(__filename);
 const DATA_DIR = path.resolve(__dirname, 'data');
 const PRODUCTS_FILE = path.join(DATA_DIR, 'products.json');
 const BANNERS_FILE = path.join(DATA_DIR, 'banners.json');
+const FOUNDER_PHOTO_FILE = path.join(DATA_DIR, 'founder-photo.json');
+const INSTITUTIONAL_BANNER_FILE = path.join(DATA_DIR, 'institutional-banner.json');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'thalita123';
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -42,6 +44,122 @@ export interface PromoBanner {
 }
 
 const INITIAL_BANNERS: PromoBanner[] = [];
+
+async function fetchFounderPhoto(): Promise<string | null> {
+  let localPhoto: string | null = null;
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (fs.existsSync(FOUNDER_PHOTO_FILE)) {
+    try {
+      const raw = fs.readFileSync(FOUNDER_PHOTO_FILE, 'utf-8');
+      const parsed = JSON.parse(raw);
+      if (typeof parsed?.photoUrl === 'string') {
+        localPhoto = parsed.photoUrl;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (supabase) {
+    try {
+      const { data, error } = await (supabase as any)
+        .from('site_settings')
+        .select('value')
+        .eq('key', 'founder_photo')
+        .maybeSingle();
+      if (!error && data?.value) {
+        return data.value as string;
+      }
+    } catch {
+      // Supabase site_settings table optional
+    }
+  }
+
+  return localPhoto;
+}
+
+async function saveFounderPhoto(photoUrl: string | null): Promise<void> {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  fs.writeFileSync(
+    FOUNDER_PHOTO_FILE,
+    JSON.stringify({ photoUrl, updatedAt: new Date().toISOString() }, null, 2),
+    'utf-8'
+  );
+
+  if (supabase) {
+    try {
+      await (supabase as any).from('site_settings').upsert({
+        key: 'founder_photo',
+        value: photoUrl,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'key' });
+    } catch {
+      // Supabase site_settings optional
+    }
+  }
+}
+
+async function fetchInstitutionalBanner(): Promise<string | null> {
+  let localBanner: string | null = null;
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (fs.existsSync(INSTITUTIONAL_BANNER_FILE)) {
+    try {
+      const raw = fs.readFileSync(INSTITUTIONAL_BANNER_FILE, 'utf-8');
+      const parsed = JSON.parse(raw);
+      if (typeof parsed?.imageUrl === 'string' && parsed.imageUrl.trim()) {
+        localBanner = parsed.imageUrl;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (supabase) {
+    try {
+      const { data, error } = await (supabase as any)
+        .from('site_settings')
+        .select('value')
+        .eq('key', 'institutional_banner')
+        .maybeSingle();
+      if (!error && data?.value) {
+        return data.value as string;
+      }
+    } catch {
+      // Supabase site_settings table optional
+    }
+  }
+
+  return localBanner;
+}
+
+async function saveInstitutionalBanner(imageUrl: string | null): Promise<void> {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  fs.writeFileSync(
+    INSTITUTIONAL_BANNER_FILE,
+    JSON.stringify({ imageUrl, updatedAt: new Date().toISOString() }, null, 2),
+    'utf-8'
+  );
+
+  if (supabase) {
+    try {
+      await (supabase as any).from('site_settings').upsert({
+        key: 'institutional_banner',
+        value: imageUrl,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'key' });
+    } catch {
+      // Supabase site_settings optional
+    }
+  }
+}
 
 async function fetchBanners(): Promise<PromoBanner[]> {
   let localBanners = INITIAL_BANNERS;
@@ -697,6 +815,94 @@ async function startServer() {
 
     await saveBanners(reordered);
     res.json({ banners: reordered });
+  });
+
+  // Founder Photo Endpoints
+  app.get('/api/founder-photo', async (_req: Request, res: Response) => {
+    try {
+      const photoUrl = await fetchFounderPhoto();
+      res.json({ photoUrl });
+    } catch (err) {
+      res.status(500).json({ error: 'Erro ao buscar foto da fundadora.' });
+    }
+  });
+
+  app.post('/api/founder-photo', async (req: Request, res: Response) => {
+    if (!isAuthorized(req)) {
+      res.status(401).json({ error: 'Acesso não autorizado.' });
+      return;
+    }
+
+    const photoUrl = typeof req.body?.photoUrl === 'string' ? req.body.photoUrl.trim() : null;
+    if (!photoUrl) {
+      res.status(400).json({ error: 'URL da foto da fundadora é obrigatória.' });
+      return;
+    }
+
+    try {
+      await saveFounderPhoto(photoUrl);
+      res.json({ ok: true, photoUrl });
+    } catch (err) {
+      res.status(500).json({ error: 'Erro ao salvar foto da fundadora.' });
+    }
+  });
+
+  app.delete('/api/founder-photo', async (req: Request, res: Response) => {
+    if (!isAuthorized(req)) {
+      res.status(401).json({ error: 'Acesso não autorizado.' });
+      return;
+    }
+
+    try {
+      await saveFounderPhoto(null);
+      res.json({ ok: true, photoUrl: null });
+    } catch (err) {
+      res.status(500).json({ error: 'Erro ao remover foto da fundadora.' });
+    }
+  });
+
+  // Institutional Banner Endpoints ("Mãe Atípica & Empreendedora • Quem Somos")
+  app.get('/api/institutional-banner', async (_req: Request, res: Response) => {
+    try {
+      const imageUrl = await fetchInstitutionalBanner();
+      res.json({ imageUrl });
+    } catch (err) {
+      res.status(500).json({ error: 'Erro ao buscar banner institucional.' });
+    }
+  });
+
+  app.post('/api/institutional-banner', async (req: Request, res: Response) => {
+    if (!isAuthorized(req)) {
+      res.status(401).json({ error: 'Acesso não autorizado.' });
+      return;
+    }
+
+    const imageUrl = typeof req.body?.imageUrl === 'string' ? req.body.imageUrl.trim() : '';
+    if (!imageUrl) {
+      res.status(400).json({ error: 'Imagem do banner institucional é obrigatória.' });
+      return;
+    }
+
+    try {
+      await saveInstitutionalBanner(imageUrl);
+      res.json({ ok: true, imageUrl });
+    } catch (err) {
+      res.status(500).json({ error: 'Erro ao salvar banner institucional.' });
+    }
+  });
+
+  app.delete('/api/institutional-banner', async (req: Request, res: Response) => {
+    if (!isAuthorized(req)) {
+      res.status(401).json({ error: 'Acesso não autorizado.' });
+      return;
+    }
+
+    try {
+      await saveInstitutionalBanner(null);
+      res.json({ ok: true, imageUrl: null });
+    } catch (err) {
+      res.status(500).json({ error: 'Erro ao remover banner institucional.' });
+    }
   });
 
   if (process.env.NODE_ENV !== 'production') {

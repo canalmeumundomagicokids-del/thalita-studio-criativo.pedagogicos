@@ -394,3 +394,235 @@ export async function reorderBannersInStore(
 
   return reordered;
 }
+
+const FOUNDER_PHOTO_CACHE_KEY = 'thalita_founder_photo_v1';
+
+export function getLocalFounderPhoto(): string | null {
+  try {
+    return window.localStorage.getItem(FOUNDER_PHOTO_CACHE_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLocalFounderPhoto(url: string | null): void {
+  try {
+    if (url) {
+      window.localStorage.setItem(FOUNDER_PHOTO_CACHE_KEY, url);
+    } else {
+      window.localStorage.removeItem(FOUNDER_PHOTO_CACHE_KEY);
+    }
+  } catch {
+    // ignore quota
+  }
+}
+
+export async function fetchStoreFounderPhoto(): Promise<string | null> {
+  // 1. Try Supabase if configured in client
+  if (supabase) {
+    try {
+      const { data, error } = await (supabase as any)
+        .from('site_settings')
+        .select('value')
+        .eq('key', 'founder_photo')
+        .maybeSingle();
+      if (!error && data?.value) {
+        saveLocalFounderPhoto(data.value);
+        return data.value as string;
+      }
+    } catch (err) {
+      // Supabase site_settings table optional
+    }
+  }
+
+  // 2. Try Server API
+  try {
+    const res = await fetch('/api/founder-photo');
+    if (res.ok) {
+      const json = await res.json();
+      if (typeof json?.photoUrl === 'string' && json.photoUrl) {
+        saveLocalFounderPhoto(json.photoUrl);
+        return json.photoUrl;
+      }
+    }
+  } catch {
+    // Server not available
+  }
+
+  // 3. Fallback to LocalStorage
+  return getLocalFounderPhoto();
+}
+
+export async function saveFounderPhotoToStore(
+  url: string,
+  adminPassword?: string
+): Promise<string> {
+  saveLocalFounderPhoto(url);
+
+  if (supabase) {
+    try {
+      await (supabase as any).from('site_settings').upsert({
+        key: 'founder_photo',
+        value: url,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'key' });
+    } catch (err) {
+      console.warn('Supabase founder photo save error:', err);
+    }
+  }
+
+  try {
+    await fetch('/api/founder-photo', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-password': adminPassword || 'thalita123',
+      },
+      body: JSON.stringify({ photoUrl: url }),
+    });
+  } catch {
+    // server optional
+  }
+
+  return url;
+}
+
+export async function removeFounderPhotoFromStore(adminPassword?: string): Promise<void> {
+  saveLocalFounderPhoto(null);
+
+  if (supabase) {
+    try {
+      await (supabase as any).from('site_settings').delete().eq('key', 'founder_photo');
+    } catch {
+      // ignore
+    }
+  }
+
+  try {
+    await fetch('/api/founder-photo', {
+      method: 'DELETE',
+      headers: {
+        'x-admin-password': adminPassword || 'thalita123',
+      },
+    });
+  } catch {
+    // server optional
+  }
+}
+
+const INSTITUTIONAL_BANNER_CACHE_KEY = 'thalita_institutional_banner_v1';
+
+export function getLocalInstitutionalBanner(): string | null {
+  try {
+    return window.localStorage.getItem(INSTITUTIONAL_BANNER_CACHE_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLocalInstitutionalBanner(url: string | null): void {
+  try {
+    if (url) {
+      window.localStorage.setItem(INSTITUTIONAL_BANNER_CACHE_KEY, url);
+    } else {
+      window.localStorage.removeItem(INSTITUTIONAL_BANNER_CACHE_KEY);
+    }
+  } catch {
+    // ignore quota
+  }
+}
+
+export async function fetchStoreInstitutionalBanner(): Promise<string | null> {
+  // 1. Try Supabase if configured in client
+  if (supabase) {
+    try {
+      const { data, error } = await (supabase as any)
+        .from('site_settings')
+        .select('value')
+        .eq('key', 'institutional_banner')
+        .maybeSingle();
+      if (!error && data?.value) {
+        saveLocalInstitutionalBanner(data.value);
+        return data.value as string;
+      }
+    } catch {
+      // Supabase site_settings table optional
+    }
+  }
+
+  // 2. Try Server API
+  try {
+    const res = await fetch('/api/institutional-banner');
+    if (res.ok) {
+      const json = await res.json();
+      if (typeof json?.imageUrl === 'string' && json.imageUrl) {
+        saveLocalInstitutionalBanner(json.imageUrl);
+        return json.imageUrl;
+      }
+    }
+  } catch {
+    // Server not available
+  }
+
+  // 3. Fallback to LocalStorage
+  return getLocalInstitutionalBanner();
+}
+
+export async function saveInstitutionalBannerToStore(
+  url: string,
+  adminPassword?: string
+): Promise<string> {
+  saveLocalInstitutionalBanner(url);
+
+  if (supabase) {
+    try {
+      await (supabase as any).from('site_settings').upsert({
+        key: 'institutional_banner',
+        value: url,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'key' });
+    } catch (err) {
+      console.warn('Supabase institutional banner save error:', err);
+    }
+  }
+
+  try {
+    await fetch('/api/institutional-banner', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-password': adminPassword || 'thalita123',
+      },
+      body: JSON.stringify({ imageUrl: url }),
+    });
+  } catch {
+    // server optional
+  }
+
+  return url;
+}
+
+export async function removeInstitutionalBannerFromStore(adminPassword?: string): Promise<void> {
+  saveLocalInstitutionalBanner(null);
+
+  if (supabase) {
+    try {
+      await (supabase as any).from('site_settings').delete().eq('key', 'institutional_banner');
+    } catch {
+      // ignore
+    }
+  }
+
+  try {
+    await fetch('/api/institutional-banner', {
+      method: 'DELETE',
+      headers: {
+        'x-admin-password': adminPassword || 'thalita123',
+      },
+    });
+  } catch {
+    // server optional
+  }
+}
+
+

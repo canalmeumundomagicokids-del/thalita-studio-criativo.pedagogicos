@@ -3,9 +3,15 @@ import { WHATSAPP_QUOTE_URL } from '../utils/pricing.ts';
 
 interface HeroBannerProps {
   onExploreCatalog: () => void;
+  founderPhoto?: string | null;
+  institutionalBanner?: string | null;
 }
 
-export function HeroBanner({ onExploreCatalog }: HeroBannerProps) {
+export function HeroBanner({
+  onExploreCatalog,
+  founderPhoto,
+  institutionalBanner,
+}: HeroBannerProps) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-[#E8F7FF] via-[#FFF9F5] to-[#E6FFF7] border-b border-[#FFB36B]/25 py-6 sm:py-12">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 relative">
@@ -79,19 +85,39 @@ export function HeroBanner({ onExploreCatalog }: HeroBannerProps) {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative h-56 sm:h-72 lg:h-92 rounded-3xl overflow-hidden border-4 border-white bg-white shadow-[0_10px_28px_rgba(0,180,216,0.12)]">
-              <img
-                src="/src/assets/images/hero_pedagogical_studio_1797471137845.jpg"
-                alt="Ateliê de produção de recursos pedagógicos plastificados Thalita Studio Criativo"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent flex items-end p-3.5">
-                <span className="text-white text-xs font-['Fredoka'] font-semibold drop-shadow-sm">
-                  ✂️ Confecção artesanal com acabamento em Polaseal
-                </span>
+            {institutionalBanner ? (
+              <div className="rounded-[24px] overflow-hidden border-4 border-white bg-white p-1.5 shadow-[0_10px_28px_rgba(0,180,216,0.12)]">
+                <img
+                  src={institutionalBanner}
+                  alt="Thalita Studio Criativo • Mãe Atípica & Empreendedora • Quem Somos"
+                  className="w-full h-auto object-contain rounded-[20px] block"
+                />
               </div>
-            </div>
+            ) : (
+              <div className="relative h-60 sm:h-72 lg:h-92 rounded-3xl overflow-hidden border-4 border-white bg-white shadow-[0_10px_28px_rgba(0,180,216,0.12)]">
+                {founderPhoto ? (
+                  <img
+                    src={founderPhoto}
+                    alt="Thalita - Fundadora da Thalita Studio Criativo"
+                    className="w-full h-full object-cover object-[center_top]"
+                  />
+                ) : (
+                  <img
+                    src="/src/assets/images/products/prod-56d5159a.jpg"
+                    alt="Recursos pedagógicos plastificados artesanais Thalita Studio Criativo"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent flex items-end p-3.5">
+                  <span className="text-white text-xs sm:text-sm font-['Fredoka'] font-semibold drop-shadow-sm">
+                    {founderPhoto
+                      ? '💖 Thalita • Mãe atípica & idealizadora do Studio'
+                      : '✂️ Confecção artesanal com acabamento em Polaseal'}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
