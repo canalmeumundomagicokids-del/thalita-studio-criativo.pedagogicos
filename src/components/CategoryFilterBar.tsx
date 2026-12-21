@@ -16,7 +16,6 @@ interface CategoryFilterBarProps {
   selectedCategory: FilterOption;
   onSelectCategory: (category: FilterOption) => void;
   totalCount: number;
-  categoryCounts: Record<string, number>;
 }
 
 interface CategoryColorConfig {
@@ -118,30 +117,26 @@ export function CategoryFilterBar({
 }: CategoryFilterBarProps) {
   return (
     <nav
-      aria-label="Carrossel de Categorias Pedagógicas Candy Colors"
-      className="w-full bg-[#FFFFFF] border-b border-[#FFB36B]/20 py-4 sm:py-5 shadow-[0_2px_10px_rgba(255,133,179,0.04)]"
+      aria-label="Carrossel de Categorias Compacto Mobile"
+      className="w-full bg-white border-b border-[#FFB36B]/20 py-2.5 sm:py-4 shadow-2xs"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-base" aria-hidden="true">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs" aria-hidden="true">
               🎨
             </span>
-            <h2 className="font-['Fredoka'] text-sm sm:text-base font-bold text-[#3E2F26] tracking-wide">
+            <h2 className="font-['Fredoka'] text-xs sm:text-sm font-bold text-[#3E2F26]">
               Categorias Pedagógicas
             </h2>
-            <span className="font-['Caveat'] text-base sm:text-lg text-[#FF85B3] font-bold hidden sm:inline">
-              · escolha a habilidade desejada!
-            </span>
           </div>
-
-          <span className="font-['Fredoka'] text-xs font-semibold text-[#7A685D] tabular-nums">
-            {totalCount} recursos disponíveis
+          <span className="font-['Fredoka'] text-[11px] font-semibold text-[#7A685D] tabular-nums">
+            {totalCount} itens
           </span>
         </div>
 
-        {/* Linha horizontal com botões circulares coloridos Candy Colors */}
-        <div className="flex items-start gap-3 sm:gap-5 overflow-x-auto no-scrollbar py-2 px-1">
+        {/* Carrossel horizontal deslizável com círculos menores (48px no celular) */}
+        <div className="flex items-start gap-2.5 sm:gap-4 overflow-x-auto no-scrollbar py-1 px-0.5">
           {CATEGORY_ITEMS.map((item) => {
             const isActive =
               selectedCategory === item.label ||
@@ -156,12 +151,11 @@ export function CategoryFilterBar({
                 aria-pressed={isActive}
                 className="group flex flex-col items-center shrink-0 cursor-pointer focus-visible:outline-none"
               >
-                {/* Círculo delicado Candy Colors - SEM NENHUM NÚMERO */}
                 <div
-                  className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center transition-all duration-200 border-2.5 ${
+                  className={`relative w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center transition-all duration-200 border-2 ${
                     isActive
-                      ? `${item.activeBg} text-white shadow-[0_6px_16px_rgba(255,133,179,0.35)] scale-108 ring-4 ring-[#FF85B3]/25`
-                      : 'text-[#3E2F26] group-hover:scale-105 shadow-2xs'
+                      ? `${item.activeBg} text-white shadow-xs scale-105 ring-2 ring-[#FF85B3]/30`
+                      : 'text-[#3E2F26] group-hover:scale-102 shadow-2xs'
                   }`}
                   style={{
                     backgroundColor: isActive ? undefined : item.bgPastel,
@@ -169,14 +163,13 @@ export function CategoryFilterBar({
                     color: isActive ? '#FFFFFF' : item.colorHex,
                   }}
                 >
-                  <Icon className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.2]" />
+                  <Icon className="w-5 h-5 sm:w-7 sm:h-7 stroke-[2]" />
                 </div>
 
-                {/* Nome abaixo com largura ajustada para NUNCA cortar nenhuma letra */}
                 <span
-                  className={`mt-2 font-['Fredoka'] text-[10px] sm:text-[11px] font-bold text-center leading-[1.2] max-w-[84px] sm:max-w-[96px] break-words whitespace-normal transition-colors ${
+                  className={`mt-1.5 font-['Fredoka'] text-[9px] sm:text-[11px] font-bold text-center leading-[1.15] max-w-[70px] sm:max-w-[90px] break-words whitespace-normal transition-colors ${
                     isActive
-                      ? 'text-[#FF85B3] font-extrabold scale-102'
+                      ? 'text-[#FF85B3] font-extrabold'
                       : 'text-[#3E2F26] group-hover:text-[#FF85B3]'
                   }`}
                 >

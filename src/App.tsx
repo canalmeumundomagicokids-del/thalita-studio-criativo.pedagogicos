@@ -3,6 +3,7 @@ import { BookOpen, Sparkles } from 'lucide-react';
 import { INITIAL_PRODUCTS } from './data/initialProducts.ts';
 import { CATEGORY_FILTERS } from './types.ts';
 import type { CartItem, FilterOption, Product } from './types.ts';
+import { AnnouncementTopBar } from './components/AnnouncementTopBar.tsx';
 import { Header } from './components/Header.tsx';
 import { HeroBanner } from './components/HeroBanner.tsx';
 import { CategoryFilterBar } from './components/CategoryFilterBar.tsx';
@@ -251,6 +252,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FFF9F5] text-[#3E2F26]">
+      <AnnouncementTopBar />
       <Header
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -273,7 +275,6 @@ export default function App() {
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
             totalCount={products.length}
-            categoryCounts={categoryCounts}
           />
 
           {/* Faixa de Benefícios com ícones finos */}
@@ -339,7 +340,7 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-6">
                 {filteredProducts.map((product) => (
                   <ProductCard
                     key={product.id}
