@@ -24,6 +24,14 @@ import {
 } from './components/PersonalizationSectionAndPopup.tsx';
 import { TrustAndStorySections } from './components/TrustAndStorySections.tsx';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton.tsx';
+import {
+  getLocalProducts,
+  getLocalBanners,
+  fetchStoreProducts,
+  fetchStoreBanners,
+  saveLocalProducts,
+  saveLocalBanners,
+} from './services/storeSync.ts';
 
 const CART_STORAGE_KEY = 'thalita_criativa_cart_v2';
 
@@ -117,8 +125,8 @@ function matchesCategoryFilter(product: Product, filter: FilterOption): boolean 
 
 export default function App() {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [banners, setBanners] = useState<PromoBannerItem[]>([]);
+  const [products, setProducts] = useState<Product[]>(() => getLocalProducts());
+  const [banners, setBanners] = useState<PromoBannerItem[]>(() => getLocalBanners());
   const [selectedCategory, setSelectedCategory] = useState<FilterOption>('TODOS');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -139,6 +147,25 @@ export default function App() {
 
   const catalogRef = useRef<HTMLElement | null>(null);
 
+  const handleSyncStore = async () => {
+    try {
+      const [fetchedProducts, fetchedBanners] = await Promise.all([
+        fetchStoreProducts(),
+        fetchStoreBanners(),
+      ]);
+      if (Array.isArray(fetchedProducts) && fetchedProducts.length > 0) {
+        setProducts(fetchedProducts);
+        saveLocalProducts(fetchedProducts);
+      }
+      if (Array.isArray(fetchedBanners)) {
+        setBanners(fetchedBanners);
+        saveLocalBanners(fetchedBanners);
+      }
+    } catch (err) {
+      console.warn('Store sync warning:', err);
+    }
+  };
+
   useEffect(() => {
     const handlePopState = () => setPathname(window.location.pathname);
     window.addEventListener('popstate', handlePopState);
@@ -147,28 +174,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/products')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data && Array.isArray(data.products) && data.products.length > 0) {
-          setProducts(data.products);
-        }
-      })
-      .catch(() => {
-        // Fallback
-      });
-
-    fetch('/api/banners')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data && Array.isArray(data.banners)) {
-          setBanners(data.banners);
-        }
-      })
-      .catch(() => {
-        // Fallback
-      });
-
+    handleSyncStore();
     return () => {
       active = false;
     };
@@ -283,10 +289,17 @@ export default function App() {
       {isAdminRoute ? (
         <AdminPanel
           products={products}
-          onProductsUpdated={setProducts}
+          onProductsUpdated={(updated) => {
+            setProducts(updated);
+            saveLocalProducts(updated);
+          }}
           banners={banners}
-          onBannersUpdated={setBanners}
+          onBannersUpdated={(updated) => {
+            setBanners(updated);
+            saveLocalBanners(updated);
+          }}
           onBackToStore={() => navigate('/')}
+          onSyncStore={handleSyncStore}
         />
       ) : (
         <main className="flex-1">

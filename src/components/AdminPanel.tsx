@@ -4,9 +4,11 @@ import {
   Camera,
   Check,
   Edit3,
+  Eye,
   Lock,
   LogOut,
   Plus,
+  RefreshCw,
   Trash2,
   X,
 } from 'lucide-react';
@@ -17,6 +19,12 @@ import { ProductVisual } from './ProductIllustration.tsx';
 import { BatchPhotoImporter } from './BatchPhotoImporter.tsx';
 import { ImageBannerManager } from './ImageBannerManager.tsx';
 import type { PromoBannerItem } from './ImageBannerManager';
+import {
+  isSupabaseConfigured,
+  saveProductToStore,
+  deleteProductFromStore,
+  saveLocalProducts,
+} from '../services/storeSync.ts';
 
 interface AdminPanelProps {
   products: Product[];
@@ -24,6 +32,7 @@ interface AdminPanelProps {
   banners: PromoBannerItem[];
   onBannersUpdated: (banners: PromoBannerItem[]) => void;
   onBackToStore: () => void;
+  onSyncStore?: () => Promise<void>;
 }
 
 const SESSION_KEY = 'thalita_admin_pwd';
@@ -63,6 +72,7 @@ export function AdminPanel({
   banners,
   onBannersUpdated,
   onBackToStore,
+  onSyncStore,
 }: AdminPanelProps) {
   const [adminPassword, setAdminPassword] = useState<string>(() => {
     return window.sessionStorage.getItem(SESSION_KEY) || '';
@@ -73,6 +83,7 @@ export function AdminPanel({
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -182,33 +193,20 @@ export function AdminPanel({
         category,
         price: normalizedPrice,
         description: description.trim(),
-        pedagogicalObjective: pedagogicalObjective.trim(),
+        pedagogicalObjective: pedagogicalObjective.trim() || 'Recurso pedagógico plastificado para apoiar pais, professores e terapeutas.',
+        finishDetails: 'Material plastificado resistente em Polaseal com cantos arredondados e alta durabilidade.',
         allowPersonalization,
         imageUrl: imageUrl.trim(),
       };
 
-      const url = editingId ? `/api/products/${editingId}` : '/api/products';
-      const method = editingId ? 'PUT' : 'POST';
+      const result = await saveProductToStore(
+        payload,
+        Boolean(editingId),
+        editingId || undefined,
+        adminPassword
+      );
 
-      const res = await fetch(url, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          'x-admin-password': adminPassword,
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        if (res.status === 401) {
-          handleLogout();
-        }
-        setFormError(data.error || 'Erro ao salvar o recurso.');
-        return;
-      }
-
-      onProductsUpdated(data.products);
+      onProductsUpdated(result.products);
       setShowForm(false);
       showToast('✅ Produto atualizado e publicado na loja!');
     } catch {
@@ -220,18 +218,8 @@ export function AdminPanel({
 
   const handleDelete = async (id: string) => {
     try {
-      const res = await fetch(`/api/products/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'x-admin-password': adminPassword,
-        },
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (res.status === 401) handleLogout();
-        return;
-      }
-      onProductsUpdated(data.products);
+      const updated = await deleteProductFromStore(id, products, adminPassword);
+      onProductsUpdated(updated);
       setConfirmDeleteId(null);
       showToast('Recurso removido do catálogo.');
     } catch {
@@ -340,6 +328,60 @@ export function AdminPanel({
           </div>
         </div>
 
+        {/* Connection & Verification Status Banner */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 px-5 py-3.5 rounded-2xl bg-white border border-[#EADFD3] shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="relative flex h-3 w-3">
+              <span
+                className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                  isSupabaseConfigured ? 'bg-emerald-400' : 'bg-amber-400'
+                }`}
+              ></span>
+              <span
+                className={`relative inline-flex rounded-full h-3 w-3 ${
+                  isSupabaseConfigured ? 'bg-emerald-500' : 'bg-amber-500'
+                }`}
+              ></span>
+            </span>
+            <span className="text-xs sm:text-sm font-['Fredoka'] font-semibold text-[#3E2F26]">
+              {isSupabaseConfigured
+                ? '🟢 Conectado ao Banco Online • Visível para Todos os Clientes'
+                : '🟡 Modo Local • Configure o Supabase na Vercel para sincronizar em outros aparelhos'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {onSyncStore && (
+              <button
+                type="button"
+                disabled={isSyncing}
+                onClick={async () => {
+                  setIsSyncing(true);
+                  try {
+                    await onSyncStore();
+                    showToast('🔄 Vitrine sincronizada com sucesso com o banco de dados!');
+                  } finally {
+                    setIsSyncing(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E8F7FF] text-[#0096C7] hover:bg-[#d0f0fd] text-xs font-['Fredoka'] font-bold cursor-pointer transition-all border border-[#00B4D8]/30 disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+                <span>{isSyncing ? 'Sincronizando...' : '🔄 Sincronizar Vitrine'}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onBackToStore}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF0F6] text-[#FF85B3] hover:bg-[#ffe3ee] text-xs font-['Fredoka'] font-bold cursor-pointer transition-all border border-[#FF85B3]/30"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>👁️ Abrir Vitrine do Cliente</span>
+            </button>
+          </div>
+        </div>
+
         {toastMessage && (
           <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-[#FF85B3] text-white text-xs sm:text-sm font-['Fredoka'] font-bold shadow-xs">
             <Check className="w-4 h-4 shrink-0" />
@@ -351,6 +393,7 @@ export function AdminPanel({
           adminPassword={adminPassword}
           products={products}
           onBatchSaved={(updatedProducts, summaryMsg) => {
+            saveLocalProducts(updatedProducts);
             onProductsUpdated(updatedProducts);
             showToast(summaryMsg);
           }}

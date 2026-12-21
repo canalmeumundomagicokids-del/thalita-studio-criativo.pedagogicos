@@ -8,6 +8,8 @@ export interface PromoBannerItem {
   order?: number;
 }
 
+import { saveBannerToStore, deleteBannerFromStore, reorderBannersInStore } from '../services/storeSync.ts';
+
 interface ImageBannerManagerProps {
   banners: PromoBannerItem[];
   adminPassword: string;
@@ -74,30 +76,19 @@ export const ImageBannerManager: React.FC<ImageBannerManagerProps> = ({
         const file = files[i];
         const compressedDataUrl = await compressImage(file);
 
-        const res = await fetch('/api/banners', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-password': adminPassword,
-          },
-          body: JSON.stringify({
+        currentBanners = await saveBannerToStore(
+          {
             imageUrl: compressedDataUrl,
             title: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' '),
             subtitle: 'Recursos pedagógicos plastificados para todas as crianças',
-          }),
-        });
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || 'Erro ao enviar banner.');
-        }
-
-        const data = await res.json();
-        currentBanners = data.banners;
+          },
+          currentBanners,
+          adminPassword
+        );
       }
 
       onBannersUpdated(currentBanners);
-      setSuccessMsg(`✅ ${files.length} banner(s) enviado(s) e otimizado(s) com sucesso!`);
+      setSuccessMsg(`✅ ${files.length} banner(s) enviado(s) e publicado(s) na vitrine!`);
       e.target.value = '';
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Erro ao enviar imagens.');
@@ -110,19 +101,8 @@ export const ImageBannerManager: React.FC<ImageBannerManagerProps> = ({
     if (!window.confirm('Tem certeza que deseja excluir este banner promocional?')) return;
 
     try {
-      const res = await fetch(`/api/banners/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'x-admin-password': adminPassword,
-        },
-      });
-
-      if (!res.ok) {
-        throw new Error('Erro ao excluir banner.');
-      }
-
-      const data = await res.json();
-      onBannersUpdated(data.banners);
+      const updated = await deleteBannerFromStore(id, banners, adminPassword);
+      onBannersUpdated(updated);
       setSuccessMsg('🗑️ Banner removido com sucesso.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Erro ao excluir banner.');
@@ -140,19 +120,8 @@ export const ImageBannerManager: React.FC<ImageBannerManagerProps> = ({
     const bannerIds = copy.map((b) => b.id);
 
     try {
-      const res = await fetch('/api/banners/reorder', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-admin-password': adminPassword,
-        },
-        body: JSON.stringify({ bannerIds }),
-      });
-
-      if (!res.ok) throw new Error('Erro ao reordenar banners.');
-
-      const data = await res.json();
-      onBannersUpdated(data.banners);
+      const updated = await reorderBannersInStore(bannerIds, banners, adminPassword);
+      onBannersUpdated(updated);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Erro ao reordenar.');
     }
