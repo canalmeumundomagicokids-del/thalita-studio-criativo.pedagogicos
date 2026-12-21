@@ -14,6 +14,8 @@ import { BenefitsBar } from './components/BenefitsBar.tsx';
 import { ProductCard } from './components/ProductCard.tsx';
 import { ProductDetailModal } from './components/ProductDetailModal.tsx';
 import { CartDrawer } from './components/CartDrawer.tsx';
+import { CustomBannerCarousel } from './components/CustomBannerCarousel.tsx';
+import type { PromoBannerItem } from './components/ImageBannerManager.tsx';
 import { AdminPanel } from './components/AdminPanel.tsx';
 import { Footer } from './components/Footer.tsx';
 import {
@@ -116,6 +118,7 @@ function matchesCategoryFilter(product: Product, filter: FilterOption): boolean 
 export default function App() {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  const [banners, setBanners] = useState<PromoBannerItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<FilterOption>('TODOS');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -152,8 +155,20 @@ export default function App() {
         }
       })
       .catch(() => {
-        // Fallback uses initial products already rendered
+        // Fallback
       });
+
+    fetch('/api/banners')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && Array.isArray(data.banners)) {
+          setBanners(data.banners);
+        }
+      })
+      .catch(() => {
+        // Fallback
+      });
+
     return () => {
       active = false;
     };
@@ -269,6 +284,8 @@ export default function App() {
         <AdminPanel
           products={products}
           onProductsUpdated={setProducts}
+          banners={banners}
+          onBannersUpdated={setBanners}
           onBackToStore={() => navigate('/')}
         />
       ) : (
@@ -292,8 +309,12 @@ export default function App() {
           {/* Faixa Animada de 3 Banners Visuais de Entrega e Benefícios */}
           <AnimatedBenefitsBanner />
 
-          {/* Banner Principal com Apresentação da Marca */}
-          <HeroBanner onExploreCatalog={handleExploreCatalog} />
+          {/* Banner Principal / Carrossel de Banners Personalizados */}
+          {banners.length > 0 ? (
+            <CustomBannerCarousel banners={banners} />
+          ) : (
+            <HeroBanner onExploreCatalog={handleExploreCatalog} />
+          )}
 
           {/* Carrossel Dinâmico de Produtos Reais Passando Automaticamente */}
           <DynamicProductCarousel

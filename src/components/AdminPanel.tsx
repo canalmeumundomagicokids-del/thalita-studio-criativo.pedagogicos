@@ -15,10 +15,14 @@ import type { Product, StoreCategory } from '../types.ts';
 import { formatBRL } from '../utils/pricing.ts';
 import { ProductVisual } from './ProductIllustration.tsx';
 import { BatchPhotoImporter } from './BatchPhotoImporter.tsx';
+import { ImageBannerManager } from './ImageBannerManager.tsx';
+import type { PromoBannerItem } from './ImageBannerManager';
 
 interface AdminPanelProps {
   products: Product[];
   onProductsUpdated: (products: Product[]) => void;
+  banners: PromoBannerItem[];
+  onBannersUpdated: (banners: PromoBannerItem[]) => void;
   onBackToStore: () => void;
 }
 
@@ -56,6 +60,8 @@ async function compressImageFile(file: File): Promise<string> {
 export function AdminPanel({
   products,
   onProductsUpdated,
+  banners,
+  onBannersUpdated,
   onBackToStore,
 }: AdminPanelProps) {
   const [adminPassword, setAdminPassword] = useState<string>(() => {
@@ -349,6 +355,15 @@ export function AdminPanel({
             showToast(summaryMsg);
           }}
           onAuthExpired={handleLogout}
+        />
+
+        <ImageBannerManager
+          banners={banners}
+          adminPassword={adminPassword}
+          onBannersUpdated={(updatedBanners) => {
+            onBannersUpdated(updatedBanners);
+            showToast('Banners promocionais atualizados com sucesso!');
+          }}
         />
 
         {showForm && (

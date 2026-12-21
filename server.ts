@@ -14,8 +14,47 @@ const __dirname = path.dirname(__filename);
 
 const DATA_DIR = path.resolve(__dirname, 'data');
 const PRODUCTS_FILE = path.join(DATA_DIR, 'products.json');
+const BANNERS_FILE = path.join(DATA_DIR, 'banners.json');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'thalita123';
 const PORT = Number(process.env.PORT) || 3000;
+
+export interface PromoBanner {
+  id: string;
+  imageUrl: string;
+  title?: string;
+  subtitle?: string;
+  order?: number;
+}
+
+const INITIAL_BANNERS: PromoBanner[] = [];
+
+function ensureBannersStore(): PromoBanner[] {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(BANNERS_FILE)) {
+    fs.writeFileSync(BANNERS_FILE, JSON.stringify(INITIAL_BANNERS, null, 2), 'utf-8');
+    return INITIAL_BANNERS;
+  }
+  try {
+    const raw = fs.readFileSync(BANNERS_FILE, 'utf-8');
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed as PromoBanner[];
+    }
+  } catch {
+    // reseed
+  }
+  fs.writeFileSync(BANNERS_FILE, JSON.stringify(INITIAL_BANNERS, null, 2), 'utf-8');
+  return INITIAL_BANNERS;
+}
+
+function saveBanners(banners: PromoBanner[]): void {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  fs.writeFileSync(BANNERS_FILE, JSON.stringify(banners, null, 2), 'utf-8');
+}
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -468,6 +507,81 @@ async function startServer() {
       replacedCount,
       createdCount: createdProducts.length,
     });
+  });
+
+  // Promotional Banners Endpoints
+  app.get('/api/banners', (_req: Request, res: Response) => {
+    const banners = ensureBannersStore();
+    res.json({ banners });
+  });
+
+  app.post('/api/banners', (req: Request, res: Response) => {
+    if (!isAuthorized(req)) {
+      res.status(401).json({ error: 'Acesso não autorizado.' });
+      return;
+    }
+
+    const imageUrl = typeof req.body?.imageUrl === 'string' ? req.body.imageUrl.trim() : '';
+    const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+    const subtitle = typeof req.body?.subtitle === 'string' ? req.body.subtitle.trim() : '';
+
+    if (!imageUrl) {
+      res.status(400).json({ error: 'URL ou imagem do banner é obrigatória.' });
+      return;
+    }
+
+    const banners = ensureBannersStore();
+    const newBanner: PromoBanner = {
+      id: `banner-${crypto.randomUUID().slice(0, 8)}`,
+      imageUrl,
+      ...(title ? { title } : {}),
+      ...(subtitle ? { subtitle } : {}),
+      order: banners.length,
+    };
+
+    const updated = [...banners, newBanner];
+    saveBanners(updated);
+    res.status(201).json({ banner: newBanner, banners: updated });
+  });
+
+  app.delete('/api/banners/:id', (req: Request, res: Response) => {
+    if (!isAuthorized(req)) {
+      res.status(401).json({ error: 'Acesso não autorizado.' });
+      return;
+    }
+
+    const id = req.params.id;
+    const banners = ensureBannersStore();
+    const updated = banners.filter((b) => b.id !== id);
+    saveBanners(updated);
+    res.json({ banners: updated });
+  });
+
+  app.put('/api/banners/reorder', (req: Request, res: Response) => {
+    if (!isAuthorized(req)) {
+      res.status(401).json({ error: 'Acesso não autorizado.' });
+      return;
+    }
+
+    const bannerIds = Array.isArray(req.body?.bannerIds) ? req.body.bannerIds : [];
+    const banners = ensureBannersStore();
+    
+    const reordered: PromoBanner[] = [];
+    for (const id of bannerIds) {
+      const found = banners.find((b) => b.id === id);
+      if (found) {
+        reordered.push({ ...found, order: reordered.length });
+      }
+    }
+    // Add any missing banners
+    for (const b of banners) {
+      if (!reordered.some((r) => r.id === b.id)) {
+        reordered.push({ ...b, order: reordered.length });
+      }
+    }
+
+    saveBanners(reordered);
+    res.json({ banners: reordered });
   });
 
   if (process.env.NODE_ENV !== 'production') {
