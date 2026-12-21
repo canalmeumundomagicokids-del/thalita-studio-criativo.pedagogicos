@@ -5,6 +5,7 @@ import { CATEGORY_FILTERS } from './types.ts';
 import type { CartItem, FilterOption, Product } from './types.ts';
 import { AnnouncementTopBar } from './components/AnnouncementTopBar.tsx';
 import { Header } from './components/Header.tsx';
+import { DynamicProductCarousel } from './components/DynamicProductCarousel.tsx';
 import { HeroBanner } from './components/HeroBanner.tsx';
 import { CategoryFilterBar } from './components/CategoryFilterBar.tsx';
 import { BenefitsBar } from './components/BenefitsBar.tsx';
@@ -282,6 +283,13 @@ export default function App() {
 
           {/* Banner Principal com Apresentação da Marca */}
           <HeroBanner onExploreCatalog={handleExploreCatalog} />
+
+          {/* Carrossel Dinâmico de Produtos Reais Passando Automaticamente */}
+          <DynamicProductCarousel
+            products={products}
+            onAddToCart={(p) => handleAddToCart(p)}
+            onViewDetails={setSelectedProduct}
+          />
 
           {/* Grade de Produtos */}
           <section
