@@ -17,11 +17,11 @@ export function InfiniteMarqueeProductsBar({
   const marqueeItems = [...products, ...products];
 
   return (
-    <div className="w-full bg-gradient-to-r from-[#FFF0F6] via-[#FFF9F5] to-[#F0FAFF] border-y border-[#FFB36B]/25 py-3 sm:py-4 overflow-hidden relative shadow-2xs">
-      <div className="flex items-center gap-2 px-4 mb-2 max-w-7xl mx-auto">
+    <div className="w-full bg-gradient-to-r from-[#FFF0F6] via-[#FFF9F5] to-[#F0FAFF] border-y border-[#FFB36B]/25 py-2.5 sm:py-3.5 overflow-hidden relative shadow-2xs">
+      <div className="flex items-center gap-1.5 px-3 sm:px-4 mb-2 max-w-7xl mx-auto">
         <span className="text-xs" aria-hidden="true">✨</span>
         <span className="font-['Fredoka'] text-xs font-bold text-[#FF6B9D] uppercase tracking-wider">
-          Destaques em Tempo Real do Ateliê
+          Destaques da Loja
         </span>
       </div>
 

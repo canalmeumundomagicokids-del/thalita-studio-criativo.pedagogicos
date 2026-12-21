@@ -5,12 +5,9 @@ import { CATEGORY_FILTERS } from './types.ts';
 import type { CartItem, FilterOption, Product } from './types.ts';
 import { AnnouncementTopBar } from './components/AnnouncementTopBar.tsx';
 import { Header } from './components/Header.tsx';
-import { DynamicProductCarousel } from './components/DynamicProductCarousel.tsx';
 import { InfiniteMarqueeProductsBar } from './components/InfiniteMarqueeProductsBar.tsx';
-import { AnimatedBenefitsBanner } from './components/AnimatedBenefitsBanner.tsx';
 import { HeroBanner } from './components/HeroBanner.tsx';
 import { CategoryFilterBar } from './components/CategoryFilterBar.tsx';
-import { BenefitsBar } from './components/BenefitsBar.tsx';
 import { ProductCard } from './components/ProductCard.tsx';
 import { ProductDetailModal } from './components/ProductDetailModal.tsx';
 import { CartDrawer } from './components/CartDrawer.tsx';
@@ -18,11 +15,6 @@ import { CustomBannerCarousel } from './components/CustomBannerCarousel.tsx';
 import type { PromoBannerItem } from './components/ImageBannerManager.tsx';
 import { AdminPanel } from './components/AdminPanel.tsx';
 import { Footer } from './components/Footer.tsx';
-import {
-  PersonalizationBanner,
-  PersonalizationPopup,
-} from './components/PersonalizationSectionAndPopup.tsx';
-import { TrustAndStorySections } from './components/TrustAndStorySections.tsx';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton.tsx';
 import {
   getLocalProducts,
@@ -291,10 +283,6 @@ export default function App() {
 
   const totalCartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  const handleExploreCatalog = () => {
-    catalogRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-[#FFF9F5] text-[#3E2F26]">
       <AnnouncementTopBar />
@@ -347,46 +335,31 @@ export default function App() {
             onViewDetails={setSelectedProduct}
           />
 
-          {/* Faixa de Benefícios com ícones finos */}
-          <BenefitsBar />
-
-          {/* Faixa Animada de 3 Banners Visuais de Entrega e Benefícios */}
-          <AnimatedBenefitsBanner />
-
-          {/* Banner Principal / Carrossel de Banners Personalizados */}
-          {banners.length > 0 ? (
-            <CustomBannerCarousel banners={banners} />
-          ) : (
-            <HeroBanner
-              onExploreCatalog={handleExploreCatalog}
-              founderPhoto={founderPhoto}
-              institutionalBanner={institutionalBanner}
-            />
-          )}
-
-          {/* Carrossel Dinâmico de Produtos Reais Passando Automaticamente */}
-          <DynamicProductCarousel
-            products={products}
-            onAddToCart={(p) => handleAddToCart(p)}
-            onViewDetails={setSelectedProduct}
+          {/* Banner Institucional com a Foto da Fundadora (100% sem cortar bordas) */}
+          <HeroBanner
+            founderPhoto={founderPhoto}
+            institutionalBanner={institutionalBanner}
           />
 
-          {/* Grade de Produtos */}
+          {/* Banners Promocionais Extras (apenas se cadastrados no /admin) */}
+          {banners.length > 0 && <CustomBannerCarousel banners={banners} />}
+
+          {/* Grade de Produtos (2 colunas no celular com botões verdes WhatsApp #25D366) */}
           <section
             ref={catalogRef}
             aria-label="Catálogo de recursos pedagógicos"
-            className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12"
+            className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-8"
           >
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6 sm:mb-8 pb-3 border-b border-[#FFB36B]/20">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4 sm:mb-6 pb-2.5 border-b border-[#FFB36B]/20">
               <div>
-                <h2 className="font-['Fredoka'] text-2xl sm:text-3xl font-bold text-[#3E2F26]">
+                <h2 className="font-['Fredoka'] text-xl sm:text-3xl font-bold text-[#3E2F26]">
                   {selectedCategory === 'TODOS' || selectedCategory === 'Todos os Produtos'
-                    ? 'Todos os Recursos Pedagógicos'
+                    ? 'Todos os Recursos'
                     : selectedCategory}
                 </h2>
                 <p className="font-['Nunito'] text-xs sm:text-sm text-[#7A685D] mt-0.5 tabular-nums">
-                  Exibindo {filteredProducts.length}{' '}
-                  {filteredProducts.length === 1 ? 'recurso' : 'recursos'}
+                  {filteredProducts.length}{' '}
+                  {filteredProducts.length === 1 ? 'produto' : 'produtos'}
                   {searchQuery.trim() ? ` para "${searchQuery.trim()}"` : ''}
                 </p>
               </div>
@@ -440,19 +413,12 @@ export default function App() {
               </div>
             )}
           </section>
-
-          <PersonalizationBanner />
-          <TrustAndStorySections
-            founderPhoto={founderPhoto}
-            institutionalBanner={institutionalBanner}
-          />
         </main>
       )}
 
       <Footer onNavigateAdmin={() => navigate('/admin')} />
 
       {!isAdminRoute && <FloatingWhatsAppButton />}
-      <PersonalizationPopup disabled={isAdminRoute} />
 
       {selectedProduct && (
         <ProductDetailModal

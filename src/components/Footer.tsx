@@ -31,18 +31,9 @@ export function Footer({ onNavigateAdmin }: FooterProps) {
               ✨ Carinho, inclusão e desenvolvimento em cada detalhe.
             </p>
             <p className="mt-2 text-xs sm:text-sm text-[#7A685D] leading-relaxed font-['Nunito']">
-              Materiais pedagógicos plastificados artesanais com acabamento de alta resistência em Polaseal,
-              cantos arredondados e velcro resistente — desenvolvidos com amor para crianças autistas (TEA),
-              famílias, escolas e terapeutas.
+              Materiais pedagógicos desenvolvidos com carinho para apoiar famílias, escolas e terapeutas.
             </p>
             <div className="flex flex-wrap items-center gap-3 mt-3.5 text-xs font-['Fredoka'] font-semibold text-[#7A685D]">
-              <a
-                href="#quem-somos"
-                className="hover:text-[#FF85B3] transition-colors text-[#FF85B3]"
-              >
-                💖 Quem Somos
-              </a>
-              <span>·</span>
               <a
                 href={PINTEREST_URL}
                 target="_blank"
@@ -64,19 +55,17 @@ export function Footer({ onNavigateAdmin }: FooterProps) {
           </div>
 
           <div className="space-y-3 text-xs sm:text-sm">
-            <h3 className="font-['Fredoka'] font-bold text-[#3E2F26]">Prazo de Confecção e Pagamento</h3>
+            <h3 className="font-['Fredoka'] font-bold text-[#3E2F26]">Envio &amp; Pagamento</h3>
             <p className="flex items-start gap-2 text-[#7A685D] leading-relaxed font-['Nunito']">
               <Package className="w-4 h-4 text-[#80D4FF] shrink-0 mt-0.5 stroke-[2.2]" />
               <span>
-                📦 Produto Físico Artesanal: Confecção em até 10 dias úteis + prazo dos Correios
-                para todo o Brasil (ou retirada em São Mateus - SP).
+                🚚 Frete grátis acima de R$ 100,00 para todo o Brasil e opção Uber Moto SP.
               </span>
             </p>
             <p className="flex items-start gap-2 text-[#7A685D] leading-relaxed font-['Nunito']">
               <MapPin className="w-4 h-4 text-[#48CDB0] shrink-0 mt-0.5 stroke-[2.2]" />
               <span>
-                ⚡ Pix à vista (100%): 5% OFF • 🤝 Pix em 2x (50% entrada + 50% na entrega): valor
-                integral acima de R$ 100,00 • 💳 Link de Pagamento no cartão.
+                ⚡ Pix 5% OFF • 🤝 Pix em 2x acima de R$ 100,00 • 💳 Cartão.
               </span>
             </p>
           </div>

@@ -133,7 +133,7 @@ export function InstitutionalBannerManager({
           ) : (
             <ImagePlus className="w-4 h-4" />
           )}
-          <span>📸 Subir Banner com Minha Foto (PNG/JPG)</span>
+          <span>📸 Subir / Trocar Meu Banner Principal</span>
           <input
             ref={fileInputRef}
             type="file"
@@ -155,14 +155,14 @@ export function InstitutionalBannerManager({
       <div className="mt-5">
         {institutionalBanner ? (
           <div className="space-y-4">
-            <div className="relative rounded-[20px] border-2 border-[#FF85B3]/35 bg-[#FFF9F5] p-2 sm:p-3 overflow-hidden shadow-xs">
+            <div className="relative rounded-2xl border-2 border-[#FF85B3]/35 bg-[#FFF9F5] p-2 sm:p-3 overflow-hidden shadow-xs">
               <img
                 src={institutionalBanner}
                 alt="Miniatura do Banner Institucional Quem Somos"
-                className="w-full h-auto object-contain rounded-[20px] block max-w-3xl mx-auto"
+                className="w-full h-auto object-contain rounded-2xl block max-w-3xl mx-auto"
               />
               {isSaving && (
-                <div className="absolute inset-0 bg-black/35 backdrop-blur-[1px] flex flex-col items-center justify-center text-white rounded-[20px]">
+                <div className="absolute inset-0 bg-black/35 backdrop-blur-[1px] flex flex-col items-center justify-center text-white rounded-2xl">
                   <RefreshCw className="w-7 h-7 animate-spin mb-2 text-[#FFE066]" />
                   <span className="text-xs font-['Fredoka'] font-bold">Salvando banner...</span>
                 </div>
@@ -216,8 +216,8 @@ export function InstitutionalBannerManager({
               Nenhum Banner Institucional enviado ainda
             </p>
             <p className="mt-1 text-xs text-[#7A685D] font-['Nunito'] max-w-md mx-auto">
-              Clique em <strong className="text-[#FF6B9D]">&ldquo;📸 Subir Banner com Minha Foto (PNG/JPG)&rdquo;</strong> acima
-              para substituir a imagem antiga da vitrine pelo seu banner oficial.
+              Clique em <strong className="text-[#FF6B9D]">&ldquo;📸 Subir / Trocar Meu Banner Principal&rdquo;</strong> acima
+              para exibir o seu banner oficial na página inicial.
             </p>
           </div>
         )}
