@@ -34,7 +34,7 @@ async function compressImageFile(file: File): Promise<string> {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxWidth = 600;
+        const maxWidth = 700;
         const scale = img.width > maxWidth ? maxWidth / img.width : 1;
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
@@ -47,7 +47,7 @@ async function compressImageFile(file: File): Promise<string> {
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
+        resolve(canvas.toDataURL('image/jpeg', 0.75));
       };
       img.onerror = () => reject(new Error('Arquivo de imagem inválido'));
       img.src = String(reader.result);
@@ -210,7 +210,7 @@ export function AdminPanel({
 
       onProductsUpdated(data.products);
       setShowForm(false);
-      showToast(editingId ? 'Recurso atualizado com sucesso!' : 'Novo recurso adicionado à vitrine!');
+      showToast('✅ Produto atualizado e publicado na loja!');
     } catch {
       setFormError('Erro de conexão ao salvar o produto.');
     } finally {

@@ -9,6 +9,21 @@ import { INITIAL_PRODUCTS } from './src/data/initialProducts.ts';
 import { SKILL_CATEGORIES } from './src/types.ts';
 import type { Product, SkillCategory } from './src/types.ts';
 
+import { createClient } from '@supabase/supabase-js';
+
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+
+let supabase: ReturnType<typeof createClient> | null = null;
+if (SUPABASE_URL && SUPABASE_KEY) {
+  try {
+    supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    console.log('Supabase client connected successfully.');
+  } catch (err) {
+    console.error('Supabase initialization error:', err);
+  }
+}
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -28,32 +43,69 @@ export interface PromoBanner {
 
 const INITIAL_BANNERS: PromoBanner[] = [];
 
-function ensureBannersStore(): PromoBanner[] {
+async function fetchBanners(): Promise<PromoBanner[]> {
+  let localBanners = INITIAL_BANNERS;
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
-  if (!fs.existsSync(BANNERS_FILE)) {
-    fs.writeFileSync(BANNERS_FILE, JSON.stringify(INITIAL_BANNERS, null, 2), 'utf-8');
-    return INITIAL_BANNERS;
-  }
-  try {
-    const raw = fs.readFileSync(BANNERS_FILE, 'utf-8');
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed as PromoBanner[];
+  if (fs.existsSync(BANNERS_FILE)) {
+    try {
+      const raw = fs.readFileSync(BANNERS_FILE, 'utf-8');
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        localBanners = parsed as PromoBanner[];
+      }
+    } catch {
+      // ignore
     }
-  } catch {
-    // reseed
   }
-  fs.writeFileSync(BANNERS_FILE, JSON.stringify(INITIAL_BANNERS, null, 2), 'utf-8');
-  return INITIAL_BANNERS;
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.from('banners').select('*').order('order_index', { ascending: true });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        return data.map((row: any) => row.data || row) as PromoBanner[];
+      }
+    } catch (err) {
+      console.error('Supabase fetch banners error:', err);
+    }
+  }
+  return localBanners;
 }
 
-function saveBanners(banners: PromoBanner[]): void {
+async function saveBanners(banners: PromoBanner[]): Promise<void> {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   fs.writeFileSync(BANNERS_FILE, JSON.stringify(banners, null, 2), 'utf-8');
+
+  if (supabase) {
+    try {
+      for (let i = 0; i < banners.length; i++) {
+        const b = banners[i];
+        await (supabase as any).from('banners').upsert({
+          id: b.id,
+          image_url: b.imageUrl,
+          title: b.title || null,
+          subtitle: b.subtitle || null,
+          order_index: i,
+          data: { ...b, order: i },
+        }, { onConflict: 'id' });
+      }
+    } catch (err) {
+      console.error('Supabase save banners error:', err);
+    }
+  }
+}
+
+async function deleteBannerFromDb(id: string): Promise<void> {
+  if (supabase) {
+    try {
+      await (supabase as any).from('banners').delete().eq('id', id);
+    } catch (err) {
+      console.error('Supabase delete banner error:', err);
+    }
+  }
 }
 
 const ai = new GoogleGenAI({
@@ -61,32 +113,76 @@ const ai = new GoogleGenAI({
   httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
 });
 
-function ensureDataStore(): Product[] {
+async function fetchProducts(): Promise<Product[]> {
+  let localProducts = INITIAL_PRODUCTS;
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   if (!fs.existsSync(PRODUCTS_FILE)) {
     fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(INITIAL_PRODUCTS, null, 2), 'utf-8');
-    return INITIAL_PRODUCTS;
-  }
-  try {
-    const raw = fs.readFileSync(PRODUCTS_FILE, 'utf-8');
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed as Product[];
+  } else {
+    try {
+      const raw = fs.readFileSync(PRODUCTS_FILE, 'utf-8');
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        localProducts = parsed as Product[];
+      }
+    } catch {
+      // ignore
     }
-  } catch {
-    // Re-seed if file was corrupted
   }
-  fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(INITIAL_PRODUCTS, null, 2), 'utf-8');
-  return INITIAL_PRODUCTS;
+
+  if (supabase) {
+    try {
+      const { data, error } = await (supabase as any).from('products').select('*');
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const remote = data.map((row: any) => row.data || row) as Product[];
+        return remote;
+      }
+    } catch (err) {
+      console.error('Supabase fetch products error:', err);
+    }
+  }
+  return localProducts;
 }
 
-function saveProducts(products: Product[]): void {
+async function saveProducts(products: Product[]): Promise<void> {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(products, null, 2), 'utf-8');
+
+  if (supabase) {
+    try {
+      for (const p of products) {
+        await (supabase as any).from('products').upsert({
+          id: p.id,
+          name: p.name,
+          category: p.category,
+          price: p.price,
+          description: p.description,
+          pedagogical_objective: p.pedagogicalObjective,
+          finish_details: p.finishDetails,
+          allow_personalization: p.allowPersonalization,
+          image_url: p.imageUrl || null,
+          illustration_key: p.illustrationKey || null,
+          data: p,
+        }, { onConflict: 'id' });
+      }
+    } catch (err) {
+      console.error('Supabase save products error:', err);
+    }
+  }
+}
+
+async function deleteProductFromDb(id: string): Promise<void> {
+  if (supabase) {
+    try {
+      await (supabase as any).from('products').delete().eq('id', id);
+    } catch (err) {
+      console.error('Supabase delete product error:', err);
+    }
+  }
 }
 
 function isValidCategory(value: unknown): value is SkillCategory {
@@ -110,14 +206,27 @@ function isAuthorized(req: Request): boolean {
 }
 
 async function startServer() {
-  ensureDataStore();
+  await fetchProducts();
 
   const app = express();
   app.use(express.json({ limit: '25mb' }));
 
-  app.get('/api/products', (_req: Request, res: Response) => {
-    const products = ensureDataStore();
-    res.json({ products });
+  app.get('/api/products', async (_req: Request, res: Response) => {
+    try {
+      const products = await fetchProducts();
+      res.json({ products });
+    } catch (err) {
+      res.status(500).json({ error: 'Erro ao buscar produtos.' });
+    }
+  });
+
+  app.get('/api/banners', async (_req: Request, res: Response) => {
+    try {
+      const banners = await fetchBanners();
+      res.json({ banners });
+    } catch (err) {
+      res.status(500).json({ error: 'Erro ao buscar banners.' });
+    }
   });
 
   app.post('/api/admin/login', (req: Request, res: Response) => {
@@ -129,7 +238,7 @@ async function startServer() {
     res.status(401).json({ ok: false, error: 'Senha incorreta. Tente novamente.' });
   });
 
-  app.post('/api/products', (req: Request, res: Response) => {
+  app.post('/api/products', async (req: Request, res: Response) => {
     if (!isAuthorized(req)) {
       res.status(401).json({ error: 'Acesso não autorizado.' });
       return;
@@ -157,7 +266,7 @@ async function startServer() {
       return;
     }
 
-    const products = ensureDataStore();
+    const products = await fetchProducts();
     const newProduct: Product = {
       id: `prod-${crypto.randomUUID().slice(0, 8)}`,
       name,
@@ -172,18 +281,18 @@ async function startServer() {
     };
 
     const updated = [newProduct, ...products];
-    saveProducts(updated);
+    await saveProducts(updated);
     res.status(201).json({ product: newProduct, products: updated });
   });
 
-  app.put('/api/products/:id', (req: Request, res: Response) => {
+  app.put('/api/products/:id', async (req: Request, res: Response) => {
     if (!isAuthorized(req)) {
       res.status(401).json({ error: 'Acesso não autorizado.' });
       return;
     }
 
     const id = req.params.id;
-    const products = ensureDataStore();
+    const products = await fetchProducts();
     const index = products.findIndex((p) => p.id === id);
 
     if (index === -1) {
@@ -234,25 +343,26 @@ async function startServer() {
 
     const updated = [...products];
     updated[index] = updatedProduct;
-    saveProducts(updated);
+    await saveProducts(updated);
     res.json({ product: updatedProduct, products: updated });
   });
 
-  app.delete('/api/products/:id', (req: Request, res: Response) => {
+  app.delete('/api/products/:id', async (req: Request, res: Response) => {
     if (!isAuthorized(req)) {
       res.status(401).json({ error: 'Acesso não autorizado.' });
       return;
     }
 
     const id = req.params.id;
-    const products = ensureDataStore();
+    const products = await fetchProducts();
     const updated = products.filter((p) => p.id !== id);
     if (updated.length === products.length) {
       res.status(404).json({ error: 'Produto não encontrado.' });
       return;
     }
 
-    saveProducts(updated);
+    await saveProducts(updated);
+    await deleteProductFromDb(id);
     res.json({ products: updated });
   });
 
@@ -278,11 +388,11 @@ async function startServer() {
 
     const mimeType = match[1];
     const base64Data = match[2];
-    const products = ensureDataStore();
+    const products = await fetchProducts();
 
     const catalogSummary = products
       .map(
-        (p) =>
+        (p: Product) =>
           `- ID: "${p.id}" | Nome: "${p.name}" | Categoria: "${p.category}" | Descrição: "${p.description}"`
       )
       .join('\n');
@@ -424,7 +534,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/admin/batch-import', (req: Request, res: Response) => {
+  app.post('/api/admin/batch-import', async (req: Request, res: Response) => {
     if (!isAuthorized(req)) {
       res.status(401).json({ error: 'Acesso não autorizado.' });
       return;
@@ -436,7 +546,7 @@ async function startServer() {
       return;
     }
 
-    const currentProducts = ensureDataStore();
+    const currentProducts = await fetchProducts();
     const updatedProducts = [...currentProducts];
     const createdProducts: Product[] = [];
     let replacedCount = 0;
@@ -510,12 +620,16 @@ async function startServer() {
   });
 
   // Promotional Banners Endpoints
-  app.get('/api/banners', (_req: Request, res: Response) => {
-    const banners = ensureBannersStore();
-    res.json({ banners });
+  app.get('/api/banners', async (_req: Request, res: Response) => {
+    try {
+      const banners = await fetchBanners();
+      res.json({ banners });
+    } catch (err) {
+      res.status(500).json({ error: 'Erro ao buscar banners.' });
+    }
   });
 
-  app.post('/api/banners', (req: Request, res: Response) => {
+  app.post('/api/banners', async (req: Request, res: Response) => {
     if (!isAuthorized(req)) {
       res.status(401).json({ error: 'Acesso não autorizado.' });
       return;
@@ -530,7 +644,7 @@ async function startServer() {
       return;
     }
 
-    const banners = ensureBannersStore();
+    const banners = await fetchBanners();
     const newBanner: PromoBanner = {
       id: `banner-${crypto.randomUUID().slice(0, 8)}`,
       imageUrl,
@@ -540,31 +654,32 @@ async function startServer() {
     };
 
     const updated = [...banners, newBanner];
-    saveBanners(updated);
+    await saveBanners(updated);
     res.status(201).json({ banner: newBanner, banners: updated });
   });
 
-  app.delete('/api/banners/:id', (req: Request, res: Response) => {
+  app.delete('/api/banners/:id', async (req: Request, res: Response) => {
     if (!isAuthorized(req)) {
       res.status(401).json({ error: 'Acesso não autorizado.' });
       return;
     }
 
     const id = req.params.id;
-    const banners = ensureBannersStore();
+    const banners = await fetchBanners();
     const updated = banners.filter((b) => b.id !== id);
-    saveBanners(updated);
+    await saveBanners(updated);
+    await deleteBannerFromDb(id);
     res.json({ banners: updated });
   });
 
-  app.put('/api/banners/reorder', (req: Request, res: Response) => {
+  app.put('/api/banners/reorder', async (req: Request, res: Response) => {
     if (!isAuthorized(req)) {
       res.status(401).json({ error: 'Acesso não autorizado.' });
       return;
     }
 
     const bannerIds = Array.isArray(req.body?.bannerIds) ? req.body.bannerIds : [];
-    const banners = ensureBannersStore();
+    const banners = await fetchBanners();
     
     const reordered: PromoBanner[] = [];
     for (const id of bannerIds) {
@@ -580,7 +695,7 @@ async function startServer() {
       }
     }
 
-    saveBanners(reordered);
+    await saveBanners(reordered);
     res.json({ banners: reordered });
   });
 
