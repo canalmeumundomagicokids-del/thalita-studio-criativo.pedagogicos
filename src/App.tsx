@@ -6,6 +6,8 @@ import type { CartItem, FilterOption, Product } from './types.ts';
 import { AnnouncementTopBar } from './components/AnnouncementTopBar.tsx';
 import { Header } from './components/Header.tsx';
 import { DynamicProductCarousel } from './components/DynamicProductCarousel.tsx';
+import { InfiniteMarqueeProductsBar } from './components/InfiniteMarqueeProductsBar.tsx';
+import { AnimatedBenefitsBanner } from './components/AnimatedBenefitsBanner.tsx';
 import { HeroBanner } from './components/HeroBanner.tsx';
 import { CategoryFilterBar } from './components/CategoryFilterBar.tsx';
 import { BenefitsBar } from './components/BenefitsBar.tsx';
@@ -278,8 +280,17 @@ export default function App() {
             totalCount={products.length}
           />
 
+          {/* Faixa Contínua de Produtos no Topo (Marquee Infinito de Ponta a Ponta) */}
+          <InfiniteMarqueeProductsBar
+            products={products}
+            onViewDetails={setSelectedProduct}
+          />
+
           {/* Faixa de Benefícios com ícones finos */}
           <BenefitsBar />
+
+          {/* Faixa Animada de 3 Banners Visuais de Entrega e Benefícios */}
+          <AnimatedBenefitsBanner />
 
           {/* Banner Principal com Apresentação da Marca */}
           <HeroBanner onExploreCatalog={handleExploreCatalog} />
