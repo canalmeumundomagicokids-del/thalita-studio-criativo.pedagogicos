@@ -7,6 +7,7 @@ import {
   getPixPrice,
 } from '../utils/pricing.ts';
 import { ProductVisual } from './ProductIllustration.tsx';
+import { PinterestIcon } from './PinterestButton.tsx';
 
 interface ProductCardProps {
   product: Product;
@@ -36,6 +37,18 @@ export function ProductCard({
   const pixPrice = getPixPrice(product.price);
   const whatsappUrl = buildSingleProductWhatsAppUrl(product);
 
+  const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const rawImage = product.imageUrl || '';
+  const mediaUrl =
+    rawImage.startsWith('/') && typeof window !== 'undefined'
+      ? `${window.location.origin}${rawImage}`
+      : rawImage;
+  const pinterestSaveUrl = `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(
+    pageUrl
+  )}&media=${encodeURIComponent(mediaUrl)}&description=${encodeURIComponent(
+    `${product.name} - Thalita Studio Criativo • Materiais Pedagógicos`
+  )}`;
+
   const categoryStyle = CATEGORY_COLOR_TAG[product.category] || {
     text: 'text-[#FF6B9D]',
     bg: 'bg-[#FFF0F6]',
@@ -51,25 +64,40 @@ export function ProductCard({
   return (
     <article className="group flex flex-col bg-[#FFFFFF] border-2 border-[#FFB36B]/20 rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_2px_10px_rgba(255,133,179,0.05)] hover:shadow-[0_8px_24px_rgba(255,133,179,0.12)] hover:-translate-y-0.5 transition-all duration-200">
       {/* Foto quadrada aspect-square compacta no mobile */}
-      <button
-        type="button"
-        onClick={() => onViewDetails(product)}
-        aria-label={`Ver detalhes de ${product.name}`}
-        className="block w-full aspect-square overflow-hidden text-left cursor-pointer bg-[#FFF9F5] relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF85B3]"
-      >
-        <ProductVisual
-          name={product.name}
-          category={product.category}
-          imageUrl={product.imageUrl}
-          illustrationKey={product.illustrationKey}
-        />
+      <div className="relative w-full aspect-square overflow-hidden bg-[#FFF9F5]">
+        <button
+          type="button"
+          onClick={() => onViewDetails(product)}
+          aria-label={`Ver detalhes de ${product.name}`}
+          className="block w-full h-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF85B3]"
+        >
+          <ProductVisual
+            name={product.name}
+            category={product.category}
+            imageUrl={product.imageUrl}
+            illustrationKey={product.illustrationKey}
+          />
+        </button>
 
         {product.allowPersonalization && (
-          <span className="absolute top-2 right-2 inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-['Fredoka'] font-bold bg-[#FFFFFF]/95 text-[#FF6B9D] border border-[#FF85B3]/30 shadow-2xs backdrop-blur-xs">
+          <span className="pointer-events-none absolute top-2 left-2 inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-['Fredoka'] font-bold bg-[#FFFFFF]/95 text-[#FF6B9D] border border-[#FF85B3]/30 shadow-2xs backdrop-blur-xs">
             ✨ Personalizável
           </span>
         )}
-      </button>
+
+        <a
+          href={pinterestSaveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          title={`Salvar ${product.name} no Pinterest`}
+          aria-label={`Salvar ${product.name} no Pinterest`}
+          className="absolute top-2 right-2 z-10 inline-flex items-center gap-1 bg-[#E60023] hover:bg-[#C8001E] text-white rounded-full px-[10px] py-[4px] font-bold text-[11px] leading-none shadow-sm transition-transform hover:scale-105 whitespace-nowrap"
+        >
+          <PinterestIcon className="w-3 h-3 shrink-0" />
+          <span>Salvar</span>
+        </a>
+      </div>
 
       {/* Conteúdo do Card compacto */}
       <div className="flex-1 flex flex-col p-3 sm:p-4">
