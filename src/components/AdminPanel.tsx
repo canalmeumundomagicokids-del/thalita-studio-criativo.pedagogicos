@@ -393,7 +393,15 @@ export function AdminPanel({
         </div>
 
         {toastMessage && (
-          <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-[#FF85B3] text-white text-xs sm:text-sm font-['Fredoka'] font-bold shadow-xs">
+          <div
+            className={`flex items-center gap-2 p-3.5 rounded-2xl text-white text-xs sm:text-sm font-['Fredoka'] font-bold shadow-xs ${
+              toastMessage.startsWith('⚠️')
+                ? 'bg-amber-500'
+                : toastMessage.startsWith('✅')
+                  ? 'bg-emerald-600'
+                  : 'bg-[#FF85B3]'
+            }`}
+          >
             <Check className="w-4 h-4 shrink-0" />
             <span>{toastMessage}</span>
           </div>

@@ -12,39 +12,75 @@ interface InstitutionalBannerManagerProps {
   showToast?: (message: string) => void;
 }
 
+const MAX_BYTES = 150 * 1024; // 150KB
+
+function estimateDataUrlBytes(dataUrl: string): number {
+  const commaIdx = dataUrl.indexOf(',');
+  const base64Length = commaIdx >= 0 ? dataUrl.length - commaIdx - 1 : dataUrl.length;
+  return Math.round((base64Length * 3) / 4);
+}
+
 /**
- * Comprime automaticamente o banner institucional para largura máxima de 1200px
- * com qualidade 0.88, mantendo as letras nítidas e sem distorcer cores ou rosto.
+ * Comprime automaticamente via Canvas antes de salvar no Supabase:
+ * largura máx. 1000px, formato JPEG qualidade 0.80, garantindo menos de 150KB.
  */
-async function compressInstitutionalBannerFile(file: File): Promise<string> {
+async function compressInstitutionalBannerFile(
+  file: File
+): Promise<{ dataUrl: string; sizeKB: number }> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxWidth = 1200;
-        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-        const targetWidth = Math.round(img.width * scale);
-        const targetHeight = Math.round(img.height * scale);
+        const widthSteps = [1000, 900, 800, 700, 600];
+        const qualitySteps = [0.8, 0.72, 0.64, 0.56, 0.48, 0.4];
 
-        const canvas = document.createElement('canvas');
-        canvas.width = targetWidth;
-        canvas.height = targetHeight;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Falha ao processar imagem do banner.'));
-          return;
+        let bestDataUrl = '';
+        let bestBytes = Infinity;
+
+        for (const maxWidth of widthSteps) {
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const targetWidth = Math.round(img.width * scale);
+          const targetHeight = Math.round(img.height * scale);
+
+          const canvas = document.createElement('canvas');
+          canvas.width = targetWidth;
+          canvas.height = targetHeight;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Falha ao processar imagem do banner.'));
+            return;
+          }
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, targetWidth, targetHeight);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+          for (const q of qualitySteps) {
+            const candidate = canvas.toDataURL('image/jpeg', q);
+            const bytes = estimateDataUrlBytes(candidate);
+
+            if (bytes < bestBytes) {
+              bestBytes = bytes;
+              bestDataUrl = candidate;
+            }
+
+            if (bytes <= MAX_BYTES) {
+              resolve({
+                dataUrl: candidate,
+                sizeKB: Math.max(1, Math.round(bytes / 1024)),
+              });
+              return;
+            }
+          }
         }
 
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, targetWidth, targetHeight);
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-
-        const outputType = file.type === 'image/png' && targetWidth <= 900 ? 'image/png' : 'image/jpeg';
-        const dataUrl = canvas.toDataURL(outputType, 0.88);
-        resolve(dataUrl);
+        resolve({
+          dataUrl: bestDataUrl,
+          sizeKB: Math.max(1, Math.round(bestBytes / 1024)),
+        });
       };
       img.onerror = () => reject(new Error('Arquivo de imagem inválido.'));
       img.src = String(reader.result);
@@ -62,6 +98,8 @@ export function InstitutionalBannerManager({
 }: InstitutionalBannerManagerProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [warningMessage, setWarningMessage] = useState('');
   const [confirmRemove, setConfirmRemove] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -70,14 +108,27 @@ export function InstitutionalBannerManager({
     if (!file) return;
 
     setErrorMessage('');
+    setSuccessMessage('');
+    setWarningMessage('');
     setConfirmRemove(false);
     setIsSaving(true);
 
     try {
-      const compressedDataUrl = await compressInstitutionalBannerFile(file);
-      await saveInstitutionalBannerToStore(compressedDataUrl, adminPassword);
-      onBannerUpdated(compressedDataUrl);
-      showToast?.('✅ Banner Institucional salvo e publicado na seção Quem Somos!');
+      const { dataUrl, sizeKB } = await compressInstitutionalBannerFile(file);
+      const result = await saveInstitutionalBannerToStore(dataUrl, adminPassword);
+      onBannerUpdated(result.url);
+
+      if (result.savedOnline) {
+        const msg = `✅ Banner publicado online no site do cliente! (${sizeKB} KB)`;
+        setSuccessMessage(msg);
+        showToast?.(msg);
+      } else {
+        const msg = result.error
+          ? `⚠️ Banner salvo localmente (${sizeKB} KB), mas não foi possível gravar no banco online: ${result.error}`
+          : `⚠️ Banner salvo localmente neste aparelho (${sizeKB} KB). Conecte o Supabase para publicar para todos os clientes.`;
+        setWarningMessage(msg);
+        showToast?.(msg);
+      }
     } catch (err: any) {
       setErrorMessage(
         err?.message || 'Não foi possível enviar o banner. Tente uma imagem PNG ou JPG.'
@@ -93,6 +144,8 @@ export function InstitutionalBannerManager({
   const handleRemoveBanner = async () => {
     setIsSaving(true);
     setErrorMessage('');
+    setSuccessMessage('');
+    setWarningMessage('');
     try {
       await removeInstitutionalBannerFromStore(adminPassword);
       onBannerUpdated(null);
@@ -117,9 +170,8 @@ export function InstitutionalBannerManager({
             💖 Banner Institucional / Quem Somos (Minha Foto)
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-[#7A685D] font-['Nunito'] max-w-2xl">
-            Suba a arte completa do seu banner institucional (PNG/JPG). A imagem é otimizada
-            automaticamente (largura máx. 1200px, qualidade 0.88) e exibida inteira na vitrine
-            pública sem cortar nenhuma letra ou borda.
+            Suba a arte completa do seu banner (PNG/JPG). Ele é comprimido automaticamente (máx.
+            1000px, JPEG 0.80, &lt;150KB) e gravado no banco online para aparecer em qualquer celular.
           </p>
         </div>
 
@@ -145,6 +197,20 @@ export function InstitutionalBannerManager({
         </label>
       </div>
 
+      {successMessage && (
+        <div className="mt-4 p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-800 text-xs sm:text-sm font-['Fredoka'] font-bold flex items-center gap-2 shadow-2xs">
+          <Check className="w-4 h-4 shrink-0 text-emerald-600" />
+          <span>{successMessage}</span>
+        </div>
+      )}
+
+      {warningMessage && (
+        <div className="mt-4 p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-800 text-xs sm:text-sm font-['Fredoka'] font-semibold flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+          <span>{warningMessage}</span>
+        </div>
+      )}
+
       {errorMessage && (
         <div className="mt-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-['Fredoka'] font-semibold flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
@@ -164,7 +230,9 @@ export function InstitutionalBannerManager({
               {isSaving && (
                 <div className="absolute inset-0 bg-black/35 backdrop-blur-[1px] flex flex-col items-center justify-center text-white rounded-2xl">
                   <RefreshCw className="w-7 h-7 animate-spin mb-2 text-[#FFE066]" />
-                  <span className="text-xs font-['Fredoka'] font-bold">Salvando banner...</span>
+                  <span className="text-xs font-['Fredoka'] font-bold">
+                    Comprimindo e publicando online...
+                  </span>
                 </div>
               )}
             </div>

@@ -112,7 +112,13 @@ export async function fetchStoreProducts(): Promise<Product[]> {
   return getLocalProducts();
 }
 
+const INSTITUTIONAL_BANNER_ID = 'institutional-banner';
+const INSTITUTIONAL_BANNER_TITLE = 'INSTITUTIONAL_BANNER';
+
 export async function fetchStoreBanners(): Promise<PromoBannerItem[]> {
+  const isPromoBanner = (item: any) =>
+    item?.id !== INSTITUTIONAL_BANNER_ID && item?.title !== INSTITUTIONAL_BANNER_TITLE;
+
   // 1. Try Supabase if configured in client
   if (supabase) {
     try {
@@ -121,13 +127,16 @@ export async function fetchStoreBanners(): Promise<PromoBannerItem[]> {
         .select('*')
         .order('order_index', { ascending: true });
       if (!error && Array.isArray(data)) {
-        const remote = data.map((row: any, idx: number) => row.data || {
-          id: row.id,
-          imageUrl: row.image_url || row.imageUrl,
-          title: row.title || undefined,
-          subtitle: row.subtitle || undefined,
-          order: row.order_index ?? idx,
-        }) as PromoBannerItem[];
+        const remote = data
+          .filter(isPromoBanner)
+          .map((row: any, idx: number) => row.data || {
+            id: row.id,
+            imageUrl: row.image_url || row.imageUrl,
+            title: row.title || undefined,
+            subtitle: row.subtitle || undefined,
+            order: row.order_index ?? idx,
+          })
+          .filter(isPromoBanner) as PromoBannerItem[];
         saveLocalBanners(remote);
         return remote;
       }
@@ -142,8 +151,9 @@ export async function fetchStoreBanners(): Promise<PromoBannerItem[]> {
     if (res.ok) {
       const json = await res.json();
       if (Array.isArray(json?.banners)) {
-        saveLocalBanners(json.banners);
-        return json.banners;
+        const filtered = (json.banners as PromoBannerItem[]).filter(isPromoBanner);
+        saveLocalBanners(filtered);
+        return filtered;
       }
     }
   } catch {
@@ -151,7 +161,7 @@ export async function fetchStoreBanners(): Promise<PromoBannerItem[]> {
   }
 
   // 3. Fallback to LocalStorage
-  return getLocalBanners();
+  return getLocalBanners().filter(isPromoBanner);
 }
 
 export async function saveProductToStore(
@@ -532,62 +542,201 @@ export function saveLocalInstitutionalBanner(url: string | null): void {
   }
 }
 
+export interface SaveInstitutionalBannerResult {
+  url: string;
+  savedOnline: boolean;
+  source: 'supabase' | 'server' | 'local';
+  error?: string;
+}
+
 export async function fetchStoreInstitutionalBanner(): Promise<string | null> {
-  // 1. Try Supabase if configured in client
+  let supabaseRespondedCleanly = false;
+
+  // 1. Always fetch directly from Supabase first when configured
   if (supabase) {
+    // 1a. Primary reliable storage: existing `banners` table with reserved ID
+    try {
+      const { data, error } = await (supabase as any)
+        .from('banners')
+        .select('*')
+        .eq('id', INSTITUTIONAL_BANNER_ID)
+        .maybeSingle();
+
+      if (!error) {
+        supabaseRespondedCleanly = true;
+        const remoteUrl = data?.image_url || data?.imageUrl || data?.data?.imageUrl;
+        if (typeof remoteUrl === 'string' && remoteUrl.trim()) {
+          saveLocalInstitutionalBanner(remoteUrl);
+          return remoteUrl;
+        }
+      }
+    } catch {
+      // try next table
+    }
+
+    // 1b. Secondary compatibility: `settings` table
+    try {
+      const { data, error } = await (supabase as any)
+        .from('settings')
+        .select('value')
+        .eq('key', 'institutional_banner')
+        .maybeSingle();
+      if (!error && typeof data?.value === 'string' && data.value.trim()) {
+        saveLocalInstitutionalBanner(data.value);
+        return data.value;
+      }
+    } catch {
+      // optional table
+    }
+
+    // 1c. Legacy compatibility: `site_settings` table
     try {
       const { data, error } = await (supabase as any)
         .from('site_settings')
         .select('value')
         .eq('key', 'institutional_banner')
         .maybeSingle();
-      if (!error && data?.value) {
+      if (!error && typeof data?.value === 'string' && data.value.trim()) {
         saveLocalInstitutionalBanner(data.value);
-        return data.value as string;
+        return data.value;
       }
     } catch {
-      // Supabase site_settings table optional
+      // optional table
     }
   }
 
-  // 2. Try Server API
+  // 2. Try Server API (Express backend)
+  let serverRespondedCleanly = false;
   try {
-    const res = await fetch('/api/institutional-banner');
+    const res = await fetch('/api/institutional-banner', { cache: 'no-store' });
     if (res.ok) {
+      serverRespondedCleanly = true;
       const json = await res.json();
-      if (typeof json?.imageUrl === 'string' && json.imageUrl) {
+      if (typeof json?.imageUrl === 'string' && json.imageUrl.trim()) {
         saveLocalInstitutionalBanner(json.imageUrl);
         return json.imageUrl;
       }
     }
   } catch {
-    // Server not available
+    // Server not available (e.g. static hosting)
   }
 
-  // 3. Fallback to LocalStorage
+  // If online sources responded cleanly with no banner, clear stale local cache
+  if (supabaseRespondedCleanly || serverRespondedCleanly) {
+    if (supabaseRespondedCleanly && !serverRespondedCleanly) {
+      saveLocalInstitutionalBanner(null);
+      return null;
+    }
+    if (supabaseRespondedCleanly && serverRespondedCleanly) {
+      saveLocalInstitutionalBanner(null);
+      return null;
+    }
+  }
+
+  // 3. Fallback to LocalStorage only when offline / unconfigured
   return getLocalInstitutionalBanner();
 }
 
 export async function saveInstitutionalBannerToStore(
   url: string,
   adminPassword?: string
-): Promise<string> {
+): Promise<SaveInstitutionalBannerResult> {
+  // Always update local cache immediately for instant preview
   saveLocalInstitutionalBanner(url);
 
+  let savedToSupabase = false;
+  let savedToServer = false;
+  let lastError = '';
+
+  // 1. Save directly to Supabase when configured
   if (supabase) {
+    // 1a. Primary: existing `banners` table with reserved ID `institutional-banner`
     try {
-      await (supabase as any).from('site_settings').upsert({
-        key: 'institutional_banner',
-        value: url,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'key' });
-    } catch (err) {
-      console.warn('Supabase institutional banner save error:', err);
+      const payload = {
+        id: INSTITUTIONAL_BANNER_ID,
+        image_url: url,
+        title: INSTITUTIONAL_BANNER_TITLE,
+        subtitle: 'Banner Institucional • Quem Somos',
+        order_index: -1,
+        data: {
+          id: INSTITUTIONAL_BANNER_ID,
+          imageUrl: url,
+          title: INSTITUTIONAL_BANNER_TITLE,
+          type: 'institutional',
+          updatedAt: new Date().toISOString(),
+        },
+      };
+
+      const { error } = await (supabase as any)
+        .from('banners')
+        .upsert(payload, { onConflict: 'id' });
+
+      if (!error) {
+        savedToSupabase = true;
+      } else {
+        // Retry with minimal columns in case `data` or `subtitle` columns differ
+        const { error: retryErr } = await (supabase as any)
+          .from('banners')
+          .upsert(
+            {
+              id: INSTITUTIONAL_BANNER_ID,
+              image_url: url,
+              title: INSTITUTIONAL_BANNER_TITLE,
+            },
+            { onConflict: 'id' }
+          );
+        if (!retryErr) {
+          savedToSupabase = true;
+        } else {
+          lastError = retryErr.message || error.message || 'Erro ao gravar no Supabase (tabela banners).';
+        }
+      }
+    } catch (err: any) {
+      lastError = err?.message || 'Falha de conexão com Supabase.';
+    }
+
+    // 1b. Secondary mirror: `settings` table (if it exists)
+    try {
+      const { error: settingsErr } = await (supabase as any)
+        .from('settings')
+        .upsert(
+          {
+            key: 'institutional_banner',
+            value: url,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'key' }
+        );
+      if (!settingsErr) {
+        savedToSupabase = true;
+      }
+    } catch {
+      // optional table
+    }
+
+    // 1c. Legacy mirror: `site_settings` table (if it exists)
+    try {
+      const { error: siteSettingsErr } = await (supabase as any)
+        .from('site_settings')
+        .upsert(
+          {
+            key: 'institutional_banner',
+            value: url,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'key' }
+        );
+      if (!siteSettingsErr) {
+        savedToSupabase = true;
+      }
+    } catch {
+      // optional table
     }
   }
 
+  // 2. Also sync with server API (/api/institutional-banner)
   try {
-    await fetch('/api/institutional-banner', {
+    const res = await fetch('/api/institutional-banner', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -595,17 +744,44 @@ export async function saveInstitutionalBannerToStore(
       },
       body: JSON.stringify({ imageUrl: url }),
     });
+    if (res.ok) {
+      savedToServer = true;
+    } else if (!savedToSupabase && !lastError) {
+      const errJson = await res.json().catch(() => ({}));
+      lastError = errJson?.error || 'Erro ao salvar no servidor.';
+    }
   } catch {
-    // server optional
+    // server optional on static deploy
   }
 
-  return url;
+  if (savedToSupabase) {
+    return { url, savedOnline: true, source: 'supabase' };
+  }
+  if (savedToServer) {
+    return { url, savedOnline: true, source: 'server' };
+  }
+  return {
+    url,
+    savedOnline: false,
+    source: 'local',
+    error: lastError || undefined,
+  };
 }
 
 export async function removeInstitutionalBannerFromStore(adminPassword?: string): Promise<void> {
   saveLocalInstitutionalBanner(null);
 
   if (supabase) {
+    try {
+      await (supabase as any).from('banners').delete().eq('id', INSTITUTIONAL_BANNER_ID);
+    } catch {
+      // ignore
+    }
+    try {
+      await (supabase as any).from('settings').delete().eq('key', 'institutional_banner');
+    } catch {
+      // ignore
+    }
     try {
       await (supabase as any).from('site_settings').delete().eq('key', 'institutional_banner');
     } catch {

@@ -103,6 +103,9 @@ async function saveFounderPhoto(photoUrl: string | null): Promise<void> {
   }
 }
 
+const INSTITUTIONAL_BANNER_ID = 'institutional-banner';
+const INSTITUTIONAL_BANNER_TITLE = 'INSTITUTIONAL_BANNER';
+
 async function fetchInstitutionalBanner(): Promise<string | null> {
   let localBanner: string | null = null;
   if (!fs.existsSync(DATA_DIR)) {
@@ -121,17 +124,49 @@ async function fetchInstitutionalBanner(): Promise<string | null> {
   }
 
   if (supabase) {
+    // 1. Primary: existing `banners` table with reserved ID
+    try {
+      const { data, error } = await (supabase as any)
+        .from('banners')
+        .select('*')
+        .eq('id', INSTITUTIONAL_BANNER_ID)
+        .maybeSingle();
+      if (!error) {
+        const remoteUrl = data?.image_url || data?.imageUrl || data?.data?.imageUrl;
+        if (typeof remoteUrl === 'string' && remoteUrl.trim()) {
+          return remoteUrl;
+        }
+      }
+    } catch {
+      // continue to fallback tables
+    }
+
+    // 2. Secondary: `settings` table
+    try {
+      const { data, error } = await (supabase as any)
+        .from('settings')
+        .select('value')
+        .eq('key', 'institutional_banner')
+        .maybeSingle();
+      if (!error && typeof data?.value === 'string' && data.value.trim()) {
+        return data.value;
+      }
+    } catch {
+      // optional table
+    }
+
+    // 3. Legacy: `site_settings` table
     try {
       const { data, error } = await (supabase as any)
         .from('site_settings')
         .select('value')
         .eq('key', 'institutional_banner')
         .maybeSingle();
-      if (!error && data?.value) {
-        return data.value as string;
+      if (!error && typeof data?.value === 'string' && data.value.trim()) {
+        return data.value;
       }
     } catch {
-      // Supabase site_settings table optional
+      // optional table
     }
   }
 
@@ -149,19 +184,79 @@ async function saveInstitutionalBanner(imageUrl: string | null): Promise<void> {
   );
 
   if (supabase) {
-    try {
-      await (supabase as any).from('site_settings').upsert({
-        key: 'institutional_banner',
-        value: imageUrl,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'key' });
-    } catch {
-      // Supabase site_settings optional
+    if (imageUrl) {
+      // 1. Primary: existing `banners` table with reserved ID
+      try {
+        const { error } = await (supabase as any).from('banners').upsert({
+          id: INSTITUTIONAL_BANNER_ID,
+          image_url: imageUrl,
+          title: INSTITUTIONAL_BANNER_TITLE,
+          subtitle: 'Banner Institucional • Quem Somos',
+          order_index: -1,
+          data: {
+            id: INSTITUTIONAL_BANNER_ID,
+            imageUrl,
+            title: INSTITUTIONAL_BANNER_TITLE,
+            type: 'institutional',
+            updatedAt: new Date().toISOString(),
+          },
+        }, { onConflict: 'id' });
+        if (error) {
+          await (supabase as any).from('banners').upsert({
+            id: INSTITUTIONAL_BANNER_ID,
+            image_url: imageUrl,
+            title: INSTITUTIONAL_BANNER_TITLE,
+          }, { onConflict: 'id' });
+        }
+      } catch (err) {
+        console.error('Supabase save institutional banner error:', err);
+      }
+
+      // 2. Mirror to `settings` if present
+      try {
+        await (supabase as any).from('settings').upsert({
+          key: 'institutional_banner',
+          value: imageUrl,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'key' });
+      } catch {
+        // optional
+      }
+
+      // 3. Mirror to `site_settings` if present
+      try {
+        await (supabase as any).from('site_settings').upsert({
+          key: 'institutional_banner',
+          value: imageUrl,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'key' });
+      } catch {
+        // optional
+      }
+    } else {
+      try {
+        await (supabase as any).from('banners').delete().eq('id', INSTITUTIONAL_BANNER_ID);
+      } catch {
+        // optional
+      }
+      try {
+        await (supabase as any).from('settings').delete().eq('key', 'institutional_banner');
+      } catch {
+        // optional
+      }
+      try {
+        await (supabase as any).from('site_settings').delete().eq('key', 'institutional_banner');
+      } catch {
+        // optional
+      }
     }
   }
 }
 
 async function fetchBanners(): Promise<PromoBanner[]> {
+  const isPromoBanner = (item: any) =>
+    item?.id !== INSTITUTIONAL_BANNER_ID && item?.title !== INSTITUTIONAL_BANNER_TITLE;
+
   let localBanners = INITIAL_BANNERS;
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -171,7 +266,7 @@ async function fetchBanners(): Promise<PromoBanner[]> {
       const raw = fs.readFileSync(BANNERS_FILE, 'utf-8');
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        localBanners = parsed as PromoBanner[];
+        localBanners = (parsed as PromoBanner[]).filter(isPromoBanner);
       }
     } catch {
       // ignore
@@ -181,8 +276,17 @@ async function fetchBanners(): Promise<PromoBanner[]> {
   if (supabase) {
     try {
       const { data, error } = await supabase.from('banners').select('*').order('order_index', { ascending: true });
-      if (!error && Array.isArray(data) && data.length > 0) {
-        return data.map((row: any) => row.data || row) as PromoBanner[];
+      if (!error && Array.isArray(data)) {
+        return data
+          .filter(isPromoBanner)
+          .map((row: any) => row.data || {
+            id: row.id,
+            imageUrl: row.image_url || row.imageUrl,
+            title: row.title || undefined,
+            subtitle: row.subtitle || undefined,
+            order: row.order_index,
+          })
+          .filter(isPromoBanner) as PromoBanner[];
       }
     } catch (err) {
       console.error('Supabase fetch banners error:', err);
