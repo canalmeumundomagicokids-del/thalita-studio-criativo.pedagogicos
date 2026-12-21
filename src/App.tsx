@@ -16,19 +16,24 @@ import type { PromoBannerItem } from './components/ImageBannerManager.tsx';
 import { AdminPanel } from './components/AdminPanel.tsx';
 import { Footer } from './components/Footer.tsx';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton.tsx';
+import { TestimonialsSection } from './components/TestimonialsSection.tsx';
+import type { Testimonial } from './components/TestimonialsSection.tsx';
 import {
   getLocalProducts,
   getLocalBanners,
   getLocalFounderPhoto,
   getLocalInstitutionalBanner,
+  getLocalTestimonials,
   fetchStoreProducts,
   fetchStoreBanners,
   fetchStoreFounderPhoto,
   fetchStoreInstitutionalBanner,
+  fetchStoreTestimonials,
   saveLocalProducts,
   saveLocalBanners,
   saveLocalFounderPhoto,
   saveLocalInstitutionalBanner,
+  saveLocalTestimonials,
 } from './services/storeSync.ts';
 
 const CART_STORAGE_KEY = 'thalita_criativa_cart_v2';
@@ -129,6 +134,7 @@ export default function App() {
   const [institutionalBanner, setInstitutionalBanner] = useState<string | null>(() =>
     getLocalInstitutionalBanner()
   );
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(() => getLocalTestimonials());
   const [selectedCategory, setSelectedCategory] = useState<FilterOption>('TODOS');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -151,13 +157,19 @@ export default function App() {
 
   const handleSyncStore = async () => {
     try {
-      const [fetchedProducts, fetchedBanners, fetchedFounderPhoto, fetchedInstitutionalBanner] =
-        await Promise.all([
-          fetchStoreProducts(),
-          fetchStoreBanners(),
-          fetchStoreFounderPhoto(),
-          fetchStoreInstitutionalBanner(),
-        ]);
+      const [
+        fetchedProducts,
+        fetchedBanners,
+        fetchedFounderPhoto,
+        fetchedInstitutionalBanner,
+        fetchedTestimonials,
+      ] = await Promise.all([
+        fetchStoreProducts(),
+        fetchStoreBanners(),
+        fetchStoreFounderPhoto(),
+        fetchStoreInstitutionalBanner(),
+        fetchStoreTestimonials(),
+      ]);
       if (Array.isArray(fetchedProducts) && fetchedProducts.length > 0) {
         setProducts(fetchedProducts);
         saveLocalProducts(fetchedProducts);
@@ -173,6 +185,10 @@ export default function App() {
       if (fetchedInstitutionalBanner !== undefined) {
         setInstitutionalBanner(fetchedInstitutionalBanner);
         saveLocalInstitutionalBanner(fetchedInstitutionalBanner);
+      }
+      if (Array.isArray(fetchedTestimonials) && fetchedTestimonials.length > 0) {
+        setTestimonials(fetchedTestimonials);
+        saveLocalTestimonials(fetchedTestimonials);
       }
     } catch (err) {
       console.warn('Store sync warning:', err);
@@ -317,6 +333,11 @@ export default function App() {
             setInstitutionalBanner(url);
             saveLocalInstitutionalBanner(url);
           }}
+          testimonials={testimonials}
+          onTestimonialsUpdated={(updated) => {
+            setTestimonials(updated);
+            saveLocalTestimonials(updated);
+          }}
           onBackToStore={() => navigate('/')}
           onSyncStore={handleSyncStore}
         />
@@ -413,6 +434,8 @@ export default function App() {
               </div>
             )}
           </section>
+
+          <TestimonialsSection testimonials={testimonials} />
         </main>
       )}
 

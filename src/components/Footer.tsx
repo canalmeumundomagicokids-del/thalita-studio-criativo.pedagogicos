@@ -1,10 +1,9 @@
-import { Lock, MapPin, MessageCircle, Package } from 'lucide-react';
+import { Lock, MessageCircle } from 'lucide-react';
 import {
   INSTAGRAM_URL,
-  PINTEREST_URL,
-  WHATSAPP_DISPLAY,
   WHATSAPP_QUOTE_URL,
 } from '../utils/pricing.ts';
+import { PinterestButton } from './PinterestButton.tsx';
 
 interface FooterProps {
   onNavigateAdmin: () => void;
@@ -12,97 +11,55 @@ interface FooterProps {
 
 export function Footer({ onNavigateAdmin }: FooterProps) {
   return (
-    <footer className="bg-[#FFFFFF] border-t border-[#FFB36B]/20 text-[#3E2F26] pb-24 sm:pb-14">
-      {/* Faixa sutil Candy Colors no rodapé */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-[#FF85B3] via-[#FFE066] via-[#8CE9D4] to-[#80D4FF]" />
+    <footer className="bg-white border-t border-[#FFB36B]/25 text-[#3E2F26] pb-20 sm:pb-10">
+      {/* Faixa Candy Colors */}
+      <div className="h-1.5 w-full bg-gradient-to-r from-[#FF85B3] via-[#FFE066] to-[#80D4FF]" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="font-['Fredoka'] font-bold text-2xl text-[#FF85B3]">
-                Thalita
-              </span>
-              <span className="font-['Fredoka'] text-xs font-semibold tracking-wider text-[#FFB36B] uppercase">
-                STUDIO CRIATIVO • PEDAGÓGICOS
-              </span>
-            </div>
-            <p className="font-['Caveat'] text-base text-[#FF85B3] font-bold">
-              ✨ Carinho, inclusão e desenvolvimento em cada detalhe.
-            </p>
-            <p className="mt-2 text-xs sm:text-sm text-[#7A685D] leading-relaxed font-['Nunito']">
-              Materiais pedagógicos desenvolvidos com carinho para apoiar famílias, escolas e terapeutas.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 mt-3.5 text-xs font-['Fredoka'] font-semibold text-[#7A685D]">
-              <a
-                href={PINTEREST_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#FF85B3] transition-colors"
-              >
-                📌 Pinterest
-              </a>
-              <span>·</span>
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#80D4FF] transition-colors"
-              >
-                📸 @big.artes.digitais
-              </a>
-            </div>
-          </div>
-
-          <div className="space-y-3 text-xs sm:text-sm">
-            <h3 className="font-['Fredoka'] font-bold text-[#3E2F26]">Envio &amp; Pagamento</h3>
-            <p className="flex items-start gap-2 text-[#7A685D] leading-relaxed font-['Nunito']">
-              <Package className="w-4 h-4 text-[#80D4FF] shrink-0 mt-0.5 stroke-[2.2]" />
-              <span>
-                🚚 Frete grátis acima de R$ 100,00 para todo o Brasil e opção Uber Moto SP.
-              </span>
-            </p>
-            <p className="flex items-start gap-2 text-[#7A685D] leading-relaxed font-['Nunito']">
-              <MapPin className="w-4 h-4 text-[#48CDB0] shrink-0 mt-0.5 stroke-[2.2]" />
-              <span>
-                ⚡ Pix 5% OFF • 🤝 Pix em 2x acima de R$ 100,00 • 💳 Cartão.
-              </span>
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <h3 className="font-['Fredoka'] text-xs sm:text-sm font-bold text-[#3E2F26]">Atendimento pelo WhatsApp</h3>
-            {/* Botão em Verde Oficial do WhatsApp #25D366 */}
-            <a
-              href={WHATSAPP_QUOTE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs sm:text-sm font-['Fredoka'] font-bold transition-all shadow-[0_3px_10px_rgba(37,211,102,0.3)] hover:scale-102"
-            >
-              <MessageCircle className="w-4 h-4 fill-white text-[#25D366]" />
-              <span>WhatsApp {WHATSAPP_DISPLAY}</span>
-            </a>
-
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={onNavigateAdmin}
-                className="inline-flex items-center gap-1.5 text-xs font-['Fredoka'] font-semibold text-[#7A685D] hover:text-[#FF85B3] cursor-pointer transition-colors"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                <span>Painel Administrativo (/admin)</span>
-              </button>
-            </div>
-          </div>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-7 sm:py-8 text-center space-y-4">
+        <div className="space-y-1.5">
+          <p className="font-['Fredoka'] font-bold text-xl sm:text-2xl text-[#FF6B9D]">
+            Thalita Studio Criativo
+          </p>
+          <p className="text-xs sm:text-sm text-[#4A4E69] font-['Nunito'] max-w-md mx-auto leading-relaxed">
+            Recursos pedagógicos plastificados feitos com amor de mãe para transformar o aprendizado. 💖
+          </p>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-[#FFB36B]/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#7A685D] font-['Fredoka']">
-          <p>
-            © {new Date().getFullYear()} Thalita Studio Criativo • Materiais Pedagógicos. Todos os direitos reservados.
-          </p>
-          <p className="tabular-nums">
-            ⚡ Pix 5% OFF · 🤝 Pix 2x acima de R$ 100 · 💳 Link de Pagamento
-          </p>
+        {/* Botões diretos e limpos */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <a
+            href={WHATSAPP_QUOTE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs sm:text-sm font-['Fredoka'] font-bold transition-all shadow-[0_3px_10px_rgba(37,211,102,0.3)] hover:scale-102 whitespace-nowrap"
+          >
+            <MessageCircle className="w-4 h-4 fill-white text-[#25D366] shrink-0" />
+            <span>WhatsApp</span>
+          </a>
+
+          <PinterestButton size="md" />
+
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-full bg-gradient-to-r from-[#833AB4] via-[#E1306C] to-[#F77737] hover:opacity-95 text-white text-xs sm:text-sm font-['Fredoka'] font-bold transition-all shadow-xs hover:scale-102 whitespace-nowrap"
+          >
+            <span aria-hidden="true">📸</span>
+            <span>Instagram</span>
+          </a>
+        </div>
+
+        <div className="pt-3 border-t border-[#FFB36B]/20 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-[11px] sm:text-xs text-[#7A685D] font-['Fredoka']">
+          <span>© {new Date().getFullYear()} Thalita Studio Criativo</span>
+          <button
+            type="button"
+            onClick={onNavigateAdmin}
+            className="inline-flex items-center gap-1 text-[#7A685D] hover:text-[#FF6B9D] cursor-pointer transition-colors"
+          >
+            <Lock className="w-3 h-3" />
+            <span>Área Restrita (/admin)</span>
+          </button>
         </div>
       </div>
     </footer>

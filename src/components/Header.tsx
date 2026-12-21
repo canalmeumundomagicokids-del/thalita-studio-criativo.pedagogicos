@@ -1,9 +1,9 @@
 import { MessageCircle, Search, ShoppingBag, X } from 'lucide-react';
 import {
   INSTAGRAM_URL,
-  PINTEREST_URL,
   WHATSAPP_QUOTE_URL,
 } from '../utils/pricing.ts';
+import { PinterestButton } from './PinterestButton.tsx';
 
 interface HeaderProps {
   searchQuery: string;
@@ -25,7 +25,7 @@ export function Header({
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#FFB36B]/25 shadow-[0_3px_12px_rgba(255,133,179,0.06)]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6">
-        {/* Linha 1 no mobile: Logo + Nome compacto + Botões sociais + WhatsApp + Carrinho */}
+        {/* Linha 1 no mobile: Logo + Nome compacto + Pinterest + WhatsApp + Carrinho */}
         <div className="flex items-center justify-between gap-2 h-14 sm:h-18">
           <button
             type="button"
@@ -47,7 +47,7 @@ export function Header({
             </div>
 
             <div className="flex flex-col min-w-0">
-              <span className="font-['Fredoka'] font-bold text-base sm:text-xl text-[#FF85B3] tracking-tight leading-none truncate">
+              <span className="font-['Fredoka'] font-bold text-sm sm:text-xl text-[#FF85B3] tracking-tight leading-none truncate">
                 Thalita Studio Criativo
               </span>
               <span className="font-['Fredoka'] text-[9px] sm:text-[10px] font-semibold text-[#7A685D] uppercase tracking-wider truncate">
@@ -57,16 +57,7 @@ export function Header({
           </button>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <a
-              href={PINTEREST_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Pinterest"
-              className="hidden md:inline-flex items-center gap-1 h-8 px-2.5 rounded-full border border-[#FF85B3]/35 bg-[#FFF9F5] text-[#7A685D] text-xs font-['Fredoka'] font-semibold hover:text-[#FF85B3]"
-            >
-              <span>📌</span>
-              <span>Pinterest</span>
-            </a>
+            <PinterestButton size="sm" compactMobile />
 
             <a
               href={INSTAGRAM_URL}

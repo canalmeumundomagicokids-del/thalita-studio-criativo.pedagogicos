@@ -253,9 +253,136 @@ async function saveInstitutionalBanner(imageUrl: string | null): Promise<void> {
   }
 }
 
+const TESTIMONIALS_FILE = path.join(DATA_DIR, 'testimonials.json');
+const TESTIMONIALS_ROW_ID = 'store-testimonials';
+const TESTIMONIALS_ROW_TITLE = 'STORE_TESTIMONIALS';
+
+const DEFAULT_TESTIMONIALS = [
+  {
+    id: 'test-1',
+    roleTag: 'Mãe Atípica',
+    name: 'Camila S.',
+    role: 'Mãe do Lucas, 4 anos',
+    text: 'O fichário PECS mudou a nossa rotina aqui em casa! Material super resistente, plastificado e feito com muito capricho.',
+    rating: 5,
+  },
+  {
+    id: 'test-2',
+    roleTag: 'Clínica / Fonoaudióloga',
+    name: 'Dra. Fernanda R.',
+    role: 'Fonoaudióloga Infantil',
+    text: 'Uso os recursos da Thalita nos atendimentos da clínica. As crianças amam as cores e a durabilidade do velcro é excelente!',
+    rating: 5,
+  },
+  {
+    id: 'test-3',
+    roleTag: 'Professora AEE',
+    name: 'Prof. Mariana L.',
+    role: 'Educação Especial',
+    text: 'Chegou tudo perfeitamente embalado e personalizado com o nome. Facilita demais o trabalho em sala de aula!',
+    rating: 5,
+  },
+];
+
+async function fetchTestimonials(): Promise<any[]> {
+  let localItems = DEFAULT_TESTIMONIALS;
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (fs.existsSync(TESTIMONIALS_FILE)) {
+    try {
+      const raw = fs.readFileSync(TESTIMONIALS_FILE, 'utf-8');
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        localItems = parsed;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (supabase) {
+    try {
+      const { data, error } = await (supabase as any)
+        .from('banners')
+        .select('*')
+        .eq('id', TESTIMONIALS_ROW_ID)
+        .maybeSingle();
+      if (!error && data) {
+        if (Array.isArray(data?.data?.items) && data.data.items.length > 0) {
+          return data.data.items;
+        }
+        if (typeof data?.subtitle === 'string') {
+          const parsed = JSON.parse(data.subtitle);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      }
+    } catch {
+      // optional
+    }
+
+    try {
+      const { data, error } = await (supabase as any)
+        .from('settings')
+        .select('value')
+        .eq('key', 'testimonials')
+        .maybeSingle();
+      if (!error && typeof data?.value === 'string') {
+        const parsed = JSON.parse(data.value);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // optional
+    }
+  }
+
+  return localItems;
+}
+
+async function saveTestimonials(items: any[]): Promise<void> {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  fs.writeFileSync(TESTIMONIALS_FILE, JSON.stringify(items, null, 2), 'utf-8');
+
+  if (supabase) {
+    const serialized = JSON.stringify(items);
+    try {
+      await (supabase as any).from('banners').upsert({
+        id: TESTIMONIALS_ROW_ID,
+        image_url: 'testimonials',
+        title: TESTIMONIALS_ROW_TITLE,
+        subtitle: serialized,
+        order_index: -2,
+        data: {
+          id: TESTIMONIALS_ROW_ID,
+          title: TESTIMONIALS_ROW_TITLE,
+          items,
+          updatedAt: new Date().toISOString(),
+        },
+      }, { onConflict: 'id' });
+    } catch {
+      // optional
+    }
+
+    try {
+      await (supabase as any).from('settings').upsert({
+        key: 'testimonials',
+        value: serialized,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'key' });
+    } catch {
+      // optional
+    }
+  }
+}
+
 async function fetchBanners(): Promise<PromoBanner[]> {
   const isPromoBanner = (item: any) =>
-    item?.id !== INSTITUTIONAL_BANNER_ID && item?.title !== INSTITUTIONAL_BANNER_TITLE;
+    item?.id !== INSTITUTIONAL_BANNER_ID &&
+    item?.title !== INSTITUTIONAL_BANNER_TITLE &&
+    item?.id !== TESTIMONIALS_ROW_ID &&
+    item?.title !== TESTIMONIALS_ROW_TITLE;
 
   let localBanners = INITIAL_BANNERS;
   if (!fs.existsSync(DATA_DIR)) {
@@ -1006,6 +1133,36 @@ async function startServer() {
       res.json({ ok: true, imageUrl: null });
     } catch (err) {
       res.status(500).json({ error: 'Erro ao remover banner institucional.' });
+    }
+  });
+
+  // Testimonials Endpoints
+  app.get('/api/testimonials', async (_req: Request, res: Response) => {
+    try {
+      const testimonials = await fetchTestimonials();
+      res.json({ testimonials });
+    } catch {
+      res.status(500).json({ error: 'Erro ao buscar depoimentos.' });
+    }
+  });
+
+  app.put('/api/testimonials', async (req: Request, res: Response) => {
+    if (!isAuthorized(req)) {
+      res.status(401).json({ error: 'Acesso não autorizado.' });
+      return;
+    }
+
+    const incoming = req.body?.testimonials;
+    if (!Array.isArray(incoming)) {
+      res.status(400).json({ error: 'Lista de depoimentos inválida.' });
+      return;
+    }
+
+    try {
+      await saveTestimonials(incoming);
+      res.json({ ok: true, testimonials: incoming });
+    } catch {
+      res.status(500).json({ error: 'Erro ao salvar depoimentos.' });
     }
   });
 

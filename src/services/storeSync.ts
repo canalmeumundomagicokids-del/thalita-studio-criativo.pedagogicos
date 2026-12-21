@@ -2,6 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { INITIAL_PRODUCTS } from '../data/initialProducts.ts';
 import type { Product } from '../types.ts';
 import type { PromoBannerItem } from '../components/ImageBannerManager.tsx';
+import { DEFAULT_TESTIMONIALS } from '../components/TestimonialsSection.tsx';
+import type { Testimonial } from '../components/TestimonialsSection.tsx';
 
 const SUPABASE_URL = (import.meta as any).env?.VITE_SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || '';
@@ -114,10 +116,15 @@ export async function fetchStoreProducts(): Promise<Product[]> {
 
 const INSTITUTIONAL_BANNER_ID = 'institutional-banner';
 const INSTITUTIONAL_BANNER_TITLE = 'INSTITUTIONAL_BANNER';
+const TESTIMONIALS_ROW_ID = 'store-testimonials';
+const TESTIMONIALS_ROW_TITLE = 'STORE_TESTIMONIALS';
 
 export async function fetchStoreBanners(): Promise<PromoBannerItem[]> {
   const isPromoBanner = (item: any) =>
-    item?.id !== INSTITUTIONAL_BANNER_ID && item?.title !== INSTITUTIONAL_BANNER_TITLE;
+    item?.id !== INSTITUTIONAL_BANNER_ID &&
+    item?.title !== INSTITUTIONAL_BANNER_TITLE &&
+    item?.id !== TESTIMONIALS_ROW_ID &&
+    item?.title !== TESTIMONIALS_ROW_TITLE;
 
   // 1. Try Supabase if configured in client
   if (supabase) {
@@ -800,5 +807,180 @@ export async function removeInstitutionalBannerFromStore(adminPassword?: string)
     // server optional
   }
 }
+
+const TESTIMONIALS_CACHE_KEY = 'thalita_store_testimonials_v1';
+
+function parseTestimonialsList(raw: unknown): Testimonial[] | null {
+  if (!raw) return null;
+  let candidate: unknown = raw;
+  if (typeof raw === 'string') {
+    try {
+      candidate = JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+  if (Array.isArray(candidate) && candidate.length > 0) {
+    return candidate as Testimonial[];
+  }
+  if (candidate && typeof candidate === 'object' && Array.isArray((candidate as any).items)) {
+    return (candidate as any).items as Testimonial[];
+  }
+  return null;
+}
+
+export function getLocalTestimonials(): Testimonial[] {
+  try {
+    const raw = window.localStorage.getItem(TESTIMONIALS_CACHE_KEY);
+    const parsed = parseTestimonialsList(raw);
+    if (parsed && parsed.length > 0) return parsed;
+  } catch {
+    // ignore
+  }
+  return DEFAULT_TESTIMONIALS;
+}
+
+export function saveLocalTestimonials(testimonials: Testimonial[]): void {
+  try {
+    window.localStorage.setItem(TESTIMONIALS_CACHE_KEY, JSON.stringify(testimonials));
+  } catch {
+    // ignore quota
+  }
+}
+
+export async function fetchStoreTestimonials(): Promise<Testimonial[]> {
+  // 1. Try Supabase if configured
+  if (supabase) {
+    try {
+      const { data, error } = await (supabase as any)
+        .from('banners')
+        .select('*')
+        .eq('id', TESTIMONIALS_ROW_ID)
+        .maybeSingle();
+      if (!error && data) {
+        const parsed =
+          parseTestimonialsList(data?.data?.items) ||
+          parseTestimonialsList(data?.data) ||
+          parseTestimonialsList(data?.subtitle);
+        if (parsed && parsed.length > 0) {
+          saveLocalTestimonials(parsed);
+          return parsed;
+        }
+      }
+    } catch {
+      // fallback
+    }
+
+    try {
+      const { data, error } = await (supabase as any)
+        .from('settings')
+        .select('value')
+        .eq('key', 'testimonials')
+        .maybeSingle();
+      if (!error && data?.value) {
+        const parsed = parseTestimonialsList(data.value);
+        if (parsed && parsed.length > 0) {
+          saveLocalTestimonials(parsed);
+          return parsed;
+        }
+      }
+    } catch {
+      // optional
+    }
+  }
+
+  // 2. Try Server API
+  try {
+    const res = await fetch('/api/testimonials', { cache: 'no-store' });
+    if (res.ok) {
+      const json = await res.json();
+      const parsed = parseTestimonialsList(json?.testimonials);
+      if (parsed && parsed.length > 0) {
+        saveLocalTestimonials(parsed);
+        return parsed;
+      }
+    }
+  } catch {
+    // optional
+  }
+
+  // 3. Fallback to LocalStorage / defaults
+  return getLocalTestimonials();
+}
+
+export async function saveTestimonialsToStore(
+  testimonials: Testimonial[],
+  adminPassword?: string
+): Promise<{ testimonials: Testimonial[]; savedOnline: boolean }> {
+  saveLocalTestimonials(testimonials);
+
+  let savedToSupabase = false;
+  let savedToServer = false;
+
+  if (supabase) {
+    const serialized = JSON.stringify(testimonials);
+    try {
+      const { error } = await (supabase as any).from('banners').upsert(
+        {
+          id: TESTIMONIALS_ROW_ID,
+          image_url: 'testimonials',
+          title: TESTIMONIALS_ROW_TITLE,
+          subtitle: serialized,
+          order_index: -2,
+          data: {
+            id: TESTIMONIALS_ROW_ID,
+            title: TESTIMONIALS_ROW_TITLE,
+            items: testimonials,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+        { onConflict: 'id' }
+      );
+      if (!error) {
+        savedToSupabase = true;
+      }
+    } catch {
+      // try settings
+    }
+
+    try {
+      const { error } = await (supabase as any).from('settings').upsert(
+        {
+          key: 'testimonials',
+          value: serialized,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'key' }
+      );
+      if (!error) {
+        savedToSupabase = true;
+      }
+    } catch {
+      // optional
+    }
+  }
+
+  try {
+    const res = await fetch('/api/testimonials', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-password': adminPassword || 'thalita123',
+      },
+      body: JSON.stringify({ testimonials }),
+    });
+    if (res.ok) {
+      savedToServer = true;
+    }
+  } catch {
+    // optional
+  }
+
+  return {
+    testimonials,
+    savedOnline: savedToSupabase || savedToServer,
+  };
+}
+
 
 

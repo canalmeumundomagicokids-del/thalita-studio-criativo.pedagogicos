@@ -21,6 +21,8 @@ import { ImageBannerManager } from './ImageBannerManager.tsx';
 import type { PromoBannerItem } from './ImageBannerManager';
 import { FounderPhotoManager } from './FounderPhotoManager.tsx';
 import { InstitutionalBannerManager } from './InstitutionalBannerManager.tsx';
+import { TestimonialsManager } from './TestimonialsManager.tsx';
+import type { Testimonial } from './TestimonialsSection.tsx';
 import {
   isSupabaseConfigured,
   saveProductToStore,
@@ -37,6 +39,8 @@ interface AdminPanelProps {
   onFounderPhotoUpdated?: (url: string | null) => void;
   institutionalBanner?: string | null;
   onInstitutionalBannerUpdated?: (url: string | null) => void;
+  testimonials?: Testimonial[];
+  onTestimonialsUpdated?: (items: Testimonial[]) => void;
   onBackToStore: () => void;
   onSyncStore?: () => Promise<void>;
 }
@@ -81,6 +85,8 @@ export function AdminPanel({
   onFounderPhotoUpdated,
   institutionalBanner = null,
   onInstitutionalBannerUpdated,
+  testimonials = [],
+  onTestimonialsUpdated,
   onBackToStore,
   onSyncStore,
 }: AdminPanelProps) {
@@ -441,6 +447,15 @@ export function AdminPanel({
           adminPassword={adminPassword}
           onPhotoUpdated={(newPhotoUrl) => {
             onFounderPhotoUpdated?.(newPhotoUrl);
+          }}
+          showToast={showToast}
+        />
+
+        <TestimonialsManager
+          testimonials={testimonials}
+          adminPassword={adminPassword}
+          onTestimonialsUpdated={(updated) => {
+            onTestimonialsUpdated?.(updated);
           }}
           showToast={showToast}
         />
